@@ -490,7 +490,11 @@ function pageList() {
     rs.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, trama: t, name: short(t.titulo) + ' · ' + (i + 1) }));
   });
   const soltos = reports.filter(r => !tramas[r.trama]);
-  soltos.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, name: 'relatório solto ' + (i + 1) }));
+  if (soltos.length) {
+    if (P.length % 2 === 1) P.push({ kind: 'fill', name: 'anotações' });
+    P.push({ kind: 'geral', count: soltos.length, name: 'geral' });
+    soltos.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, name: 'geral · ' + (i + 1) }));
+  }
   P.push({ kind: 'new', name: 'página em branco' });
   return P;
 }
@@ -498,6 +502,17 @@ function pageList() {
 function admLook() {
   const p = adminUid && profiles[adminUid];
   return p ? p : { cor: '#4b1a7a', fonte: ADM_FONT };
+}
+function geralHTML(count) {
+  return `<div class="tp">
+    <span class="tape t1" style="background:#3f7d1f"></span><span class="tape t2" style="background:#e0b52a"></span>
+    <h2 class="ttl ransom" style="font-size:12cqw" aria-label="Geral">${ransom('geral', 21)}</h2>
+    <p class="tdesc" style="color:#1b2a8c;font-family:'Caveat',cursive;font-size:5.6cqw">coisas do caderno que não são de nenhuma trama</p>
+    <div class="tstk sticker" style="position:static">${svg('olho', 'style="filter:url(#rough)"')}</div>
+    <p class="tcount">${count === 1 ? '1 página' : count + ' páginas'}</p>
+    ${amApproved() ? '<button class="write" data-act="write" data-trama="geral">escrever no geral</button>' : ''}
+    <div class="stamp">SCOOBY GANG</div>
+  </div>`;
 }
 function tramaHTML(t, k, count) {
   const R = rng(hash(t.id));
@@ -562,6 +577,7 @@ function faceHTML(p, side) {
   if (p.kind === 'img') inner = `<img src="img/${p.file}.jpg" alt="Página de apresentação: ${esc(p.name)}" decoding="async" draggable="false">`;
   else if (p.kind === 'rep') inner = reportHTML(p.r, p.n, p.trama);
   else if (p.kind === 'trama') inner = tramaHTML(p.t, p.k, p.count);
+  else if (p.kind === 'geral') inner = geralHTML(p.count);
   else if (p.kind === 'fill') inner = '<div class="fl"><p>anotações</p></div>';
   else inner = newHTML();
   return `<div class="face ${side}">${inner}<div class="shade"></div></div>`;
@@ -885,11 +901,9 @@ function openWrite(tramaId) {
   if (!amApproved()) return me ? openPerfil() : openEntrar();
   const p = myProfile();
   const ts = tramaList();
-  const sel = tramas[tramaId] ? tramaId : (tramas[$('f-trama').value] ? $('f-trama').value : (ts.length ? ts[ts.length - 1].id : ''));
-  $('f-trama').innerHTML = ts.length ? ts.map(t => `<option value="${esc(t.id)}" ${t.id === sel ? 'selected' : ''}>${esc(t.titulo)}</option>`).join('')
-    : '<option value="">a Mística ainda não abriu nenhuma trama</option>';
-  $('f-trama').disabled = !ts.length;
-  $('f-enviar').disabled = !ts.length;
+  const sel = tramaId === 'geral' ? '' : tramas[tramaId] ? tramaId : (ts.length ? ts[ts.length - 1].id : '');
+  $('f-trama').innerHTML = ts.map(t => `<option value="${esc(t.id)}" ${t.id === sel ? 'selected' : ''}>${esc(t.titulo)}</option>`).join('')
+    + `<option value="" ${sel === '' ? 'selected' : ''}>— geral (fora das tramas) —</option>`;
   const cs = document.querySelector('[name=sticker]:checked');
   stickerOpts('o-stk', 'sticker', cs ? cs.value : 'estrela');
   $('w-who').textContent = `escrevendo como ${p.codinome}`;
@@ -915,7 +929,7 @@ $('form').addEventListener('submit', async e => {
   const titulo = $('f-titulo').value.trim(), texto = $('f-texto').value.trim();
   if (!titulo || !texto) { $('formmsg').textContent = 'falta o título ou o relatório!'; return; }
   const trama = $('f-trama').value;
-  if (!tramas[trama]) { $('formmsg').textContent = 'escolhe uma trama'; return; }
+  if (trama && !tramas[trama]) { $('formmsg').textContent = 'essa trama sumiu, escolhe outra'; return; }
   const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const rec = { titulo, texto, trama, sticker: document.querySelector('[name=sticker]:checked').value, createdAt: Date.now() };
   saving = true; $('f-enviar').disabled = true; $('formmsg').textContent = 'colando...';
@@ -979,13 +993,15 @@ function renderIndice() {
     const n = reports.filter(r => r.trama === t.id).length;
     return `<li><button type="button" data-ir="${esc(t.id)}"><b>${esc(t.titulo)}</b><span>trama #${k + 1} · ${n === 1 ? '1 relatório' : n + ' relatórios'}</span></button></li>`;
   }).join('') : '<li class="empty">a Mística ainda não abriu nenhuma trama</li>';
+  const ng = reports.filter(r => !tramas[r.trama]).length;
+  if (ng) $('i-list').innerHTML += `<li><button type="button" data-ir="__geral"><b>geral</b><span>fora das tramas · ${ng === 1 ? '1 página' : ng + ' páginas'}</span></button></li>`;
   $('i-nova').hidden = !isOwner;
 }
 function openIndice() { renderIndice(); $('indice').showModal(); }
 $('i-list').addEventListener('click', e => {
   const b = e.target.closest('[data-ir]');
   if (!b) return;
-  const idx = P.findIndex(p => p.kind === 'trama' && p.t.id === b.dataset.ir);
+  const idx = b.dataset.ir === '__geral' ? P.findIndex(p => p.kind === 'geral') : P.findIndex(p => p.kind === 'trama' && p.t.id === b.dataset.ir);
   $('indice').close();
   if (idx >= 0) goPage(idx);
 });

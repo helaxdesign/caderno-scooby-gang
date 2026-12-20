@@ -44,7 +44,7 @@ O login é feito com **codinome + senha**.
 
 ## Tramas e adesivos
 
-- **Tramas:** só a Mística vê o botão **nova trama**. Cada trama vira uma página de título grandona (sempre do lado direito do livro). Os relatórios enviados para ela aparecem logo depois, em ordem. Dá pra editar a trama pelo "editar" no canto da página dela, e excluir só enquanto ela não tem relatórios.
+- **Tramas:** só a Mística vê o botão **nova trama**. Cada trama vira uma página de título grandona (sempre do lado direito do livro). Os relatórios enviados para ela aparecem logo depois, em ordem. Quem tem perfil aprovado também pode postar no **Geral**, fora das tramas. Dá pra editar a trama pelo "editar" no canto da página dela, e excluir só enquanto ela não tem relatórios.
 - **Adesivos:** quem tem perfil aprovado vê o botão **adesivos**. Mande uma foto que a máquina recorta o fundo e coloca a borda branca. O adesivo fica disponível pra todo mundo usar nos relatórios.
 - Sempre que o arquivo `firestore.rules` mudar, ele precisa ser colado de novo em **Firestore Database → Rules → Publish**.
 
