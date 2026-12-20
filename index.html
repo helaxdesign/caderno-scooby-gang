@@ -165,7 +165,7 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
 </style>
 </head>
 <body>
-<header><h1 class="ransom" id="title" aria-label="O caderno dos Scooby Gang"></h1><div id="acct"></div></header>
+<header><h1 class="ransom" id="title" aria-label="Scooby Gang"></h1><div id="acct"></div></header>
 
 <main id="stage" aria-label="Caderno aberto">
   <div id="book">
@@ -338,7 +338,7 @@ function ransom(text, seed) {
     return `<span aria-hidden="true" style="background:${bg};color:${fg};font-family:'${f}',serif;transform:rotate(${(r()*12-6).toFixed(1)}deg) translateY(${(r()*4-2).toFixed(1)}px)">${esc(up)}</span>`;
   }).join('') + '</b>').join('');
 }
-$('title').innerHTML = ransom('O caderno dos Scooby Gang', 2);
+$('title').innerHTML = ransom('Scooby Gang', 2);
 $('owner').innerHTML = ransom('Scooby Gang', 7);
 $('w-title').innerHTML = ransom('novo relatório', 4);
 $('p-title').innerHTML = ransom('meu perfil', 5);
