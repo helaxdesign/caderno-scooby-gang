@@ -7,7 +7,7 @@
 <meta name="description" content="O caderno dos Scooby Gang: um scrapbook de RPG que vira página como um livro de verdade.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Anton&family=Annie+Use+Your+Telescope&family=Architects+Daughter&family=Caveat:wght@500;700&family=Cedarville+Cursive&family=Coming+Soon&family=Covered+By+Your+Grace&family=Dancing+Script&family=Gloria+Hallelujah&family=Gochi+Hand&family=Homemade+Apple&family=Indie+Flower&family=Just+Another+Hand&family=Kalam:wght@400;700&family=La+Belle+Aurore&family=Marck+Script&family=Mrs+Saint+Delafield&family=Nanum+Pen+Script&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Reenie+Beanie&family=Rock+Salt&family=Rye&family=Sacramento&family=Satisfy&family=Schoolbell&family=Shadows+Into+Light&family=Special+Elite&family=Swanky+and+Moo+Moo&family=Waiting+for+the+Sunrise&family=Zeyada&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Anton&family=Annie+Use+Your+Telescope&family=Architects+Daughter&family=Caveat:wght@500;700&family=Cedarville+Cursive&family=Coming+Soon&family=Covered+By+Your+Grace&family=Dancing+Script&family=Gloria+Hallelujah&family=Gochi+Hand&family=Homemade+Apple&family=Indie+Flower&family=Just+Another+Hand&family=Kalam:wght@400;700&family=La+Belle+Aurore&family=Marck+Script&family=Mrs+Saint+Delafield&family=Nanum+Pen+Script&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Pinyon+Script&family=Permanent+Marker&family=Reenie+Beanie&family=Rock+Salt&family=Rye&family=Sacramento&family=Satisfy&family=Schoolbell&family=Shadows+Into+Light&family=Special+Elite&family=Swanky+and+Moo+Moo&family=Waiting+for+the+Sunrise&family=Zeyada&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--wood:#4a2a18;--cream:#f3ead6;--leather:#8b4a2c;--ink:#2a1d15;--pink:#e5467e;--yellow:#f4d35e;--maroon:#7a2430;--pw:300px;--ph:418px}
 *{box-sizing:border-box;min-width:0}
@@ -226,7 +226,7 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
     <h2 class="ransom" id="p-title" aria-label="Meu perfil"></h2>
     <p class="info" id="p-info"></p>
     <label class="field"><span>nome</span><input type="text" id="p-nome" maxlength="30" placeholder="como você se chama" required></label>
-    <label class="field"><span>codinome</span><input type="text" id="p-codinome" maxlength="30" placeholder="ex.: Meia-Noite" required></label>
+    <label class="field"><span>codinome</span><input type="text" id="p-codinome" maxlength="30" readonly aria-readonly="true" title="o codinome é o seu login e não muda"></label>
     <fieldset class="field"><legend>cor da sua caneta</legend><div class="colors" id="p-cores"></div></fieldset>
     <fieldset class="field"><legend>sua letra (cada pessoa tem uma só sua)</legend><div class="fonts" id="p-fontes"></div></fieldset>
     <p class="preview" id="p-prev" aria-label="Prévia da sua letra"></p>
@@ -241,12 +241,12 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
 <dialog id="entrar" aria-labelledby="e-title">
   <form class="sheetform" id="eform" method="dialog">
     <h2 class="ransom" id="e-title" aria-label="Entrar"></h2>
-    <p class="info">Entre com seu e-mail e senha. Se ainda não tem conta, crie uma: depois você monta seu perfil e espera a dona do caderno aprovar.</p>
-    <label class="field"><span>e-mail</span><input type="email" id="e-email" autocomplete="email" required></label>
+    <p class="info">Entre com seu codinome e sua senha. Se ainda não tem conta, escolha um codinome e uma senha e clique em "criar conta": depois você monta seu perfil e espera a Mística aprovar.</p>
+    <label class="field"><span>codinome</span><input type="text" id="e-codinome" autocomplete="username" maxlength="30" required></label>
     <label class="field"><span>senha (pelo menos 6 letras ou números)</span><input type="password" id="e-senha" autocomplete="current-password" minlength="6" required></label>
     <p class="formmsg" id="e-msg" aria-live="polite"></p>
+    <p class="empty" style="font-size:17px">esqueceu a senha? fala com a Mística</p>
     <div class="row">
-      <button type="button" class="btn no" id="e-esqueci">esqueci a senha</button>
       <button type="submit" class="btn" id="e-criar" style="background:#d9e6f7;color:var(--ink)">criar conta</button>
       <button type="submit" class="btn go" id="e-entrar">entrar</button>
     </div>
@@ -284,7 +284,7 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 {
 const IMG = [
@@ -298,8 +298,12 @@ const FONTS = [
   ['Nanum Pen Script',1.2],['Covered By Your Grace',1],['Gloria Hallelujah',.8],['Rock Salt',.62],['La Belle Aurore',.85],
   ['Mrs Saint Delafield',1.1],['Just Another Hand',1.2],['Waiting for the Sunrise',.9],['Dancing Script',.95],['Sacramento',1.1],
   ['Architects Daughter',.85],['Nothing You Could Do',.82],['Coming Soon',.82],['Schoolbell',.85],['Satisfy',.95],
-  ['Marck Script',.95],['Swanky and Moo Moo',.9],['Annie Use Your Telescope',.9],['Zeyada',1.05]
+  ['Marck Script',.95],['Swanky and Moo Moo',.9],['Annie Use Your Telescope',.9],['Zeyada',1.05],['Pinyon Script',1.1]
 ];
+const ADM_FONT = 'Pinyon Script';
+const DOMINIO = 'scooby-gang.example.com';
+const ADM_EMAIL = 'mistica@' + DOMINIO;
+const slug = c => String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const fontK = f => (FONTS.find(x => x[0] === f) || FONTS[0])[1];
 const INKS = ['#4b1a7a','#1b2a8c','#b3262e','#3f7d1f','#6e1423','#a0186f','#a8860a','#0f6b6b','#c2561a','#222222'];
 const STK = {
@@ -398,7 +402,7 @@ function newHTML() {
   let txt, btn, msg = '';
   if (mode === 'loading') { txt = 'abrindo o caderno do grupo...'; btn = ''; }
   else if (amApproved()) { txt = 'algum caso novo?<br>escreve tudo antes que alguém esqueça'; btn = '<button class="write" data-act="write">escrever relatório</button>'; }
-  else if (me && myProfile()) { txt = 'seu perfil está esperando a aprovação da dona do caderno'; btn = ''; }
+  else if (me && myProfile()) { txt = 'seu perfil está esperando a aprovação da Mística'; btn = ''; }
   else if (me) { txt = 'só quem tem perfil aprovado escreve aqui'; btn = '<button class="write" data-act="perfil">criar meu perfil</button>'; }
   else { txt = 'só quem tem perfil aprovado escreve aqui'; btn = mode === 'config' ? '' : '<button class="write" data-act="entrar">entrar</button>'; }
   if (mode === 'off') msg = 'o caderno não conectou — confere a internet';
@@ -592,7 +596,6 @@ function renderAcct() {
     h = `<button class="tag me" data-act="perfil" style="font-family:'${p.fonte}',cursive;color:${p.cor};font-size:20px">${esc(p.codinome)}${amApproved() ? '' : ' · esperando aprovação'}</button>`;
   }
   if (isOwner) h += `<button class="tag adm" data-act="admin">aprovar${pend ? `<span class="n">${pend}</span>` : ''}</button>`;
-  if (me && adminUid === null) h += '<button class="tag adm" data-act="dona">sou a dona</button>';
   if (me) h += '<button class="tag" data-act="sair">sair</button>';
   a.innerHTML = h;
 }
@@ -605,14 +608,13 @@ document.addEventListener('click', e => {
   if (act === 'admin') openAdmin();
   if (act === 'write') openWrite();
   if (act === 'sair') sair();
-  if (act === 'dona') claimAdmin();
 });
 
 function openEntrar() {
   if (!auth) return;
   $('e-msg').textContent = mode === 'off' ? 'o caderno não conectou — confere a internet' : '';
   $('entrar').showModal();
-  $('e-email').focus();
+  $('e-codinome').focus();
 }
 
 /* ---------- perfil ---------- */
@@ -629,7 +631,7 @@ function takenFonts() {
 function renderFonts(selected) {
   const t = takenFonts();
   $('p-fontes').innerHTML = FONTS.map(([f], i) => {
-    const dono = t[f];
+    const dono = t[f] || (f === ADM_FONT && !isAdmEmail() ? 'Mística' : '');
     return `<input type="radio" name="fonte" id="fonte-${i}" value="${esc(f)}" ${dono ? 'disabled' : ''} ${f === selected && !dono ? 'checked' : ''}><label for="fonte-${i}" style="font-family:'${f}',cursive;font-size:${(22 * FONTS[i][1]).toFixed(0)}px">${esc(f)}<small>${dono ? 'já é de ' + esc(dono) : 'livre'}</small></label>`;
   }).join('');
 }
@@ -656,12 +658,13 @@ function openPerfil() {
   if (!me) return openEntrar();
   const p = myProfile();
   $('p-msg').textContent = '';
-  $('p-info').textContent = !p ? 'Crie seu perfil. Depois que a dona do caderno aprovar, você pode escrever relatórios com a sua letra.'
+  $('p-info').textContent = !p ? 'Monte seu perfil. Depois que a Mística aprovar, você pode escrever relatórios com a sua letra.'
     : amApproved() ? 'Seu perfil está aprovado. Se mudar a cor ou a letra, seus relatórios mudam junto.'
     : 'Seu perfil está esperando aprovação.';
   if (p) {
     $('p-nome').value = p.nome; $('p-codinome').value = p.codinome; corEscolhida = p.cor;
   } else {
+    $('p-codinome').value = myCodinome();
     corEscolhida = INKS[Object.keys(profiles).length % INKS.length];
   }
   document.querySelectorAll('[name=cor]').forEach(r => r.checked = r.value === corEscolhida);
@@ -692,7 +695,7 @@ $('pform').addEventListener('submit', async e => {
   } finally { $('p-salvar').disabled = false; }
 });
 
-/* ---------- aprovação (só a dona) ---------- */
+/* ---------- aprovação (só a adm) ---------- */
 function personHTML(u, p, buttons) {
   return `<li><div class="who"><b style="font-family:'${p.fonte}',cursive;color:${p.cor}">${esc(p.codinome)}</b><span>${esc(p.nome)} · letra ${esc(p.fonte)}</span></div>${buttons}</li>`;
 }
@@ -704,7 +707,7 @@ function renderAdmin() {
     `<button class="btn ok" data-ap="${esc(u)}">aprovar</button><button class="btn red" data-rej="${esc(u)}">recusar</button>`)).join('')
     : '<li class="empty" style="background:none">ninguém esperando</li>';
   $('a-ok').innerHTML = ok.length ? ok.map(([u, p]) => personHTML(u, p,
-    u === me ? '<span class="empty" style="margin:0">você (dona)</span>' : `<button class="btn no" data-rev="${esc(u)}">tirar acesso</button>`)).join('')
+    u === me ? '<span class="empty" style="margin:0">você (adm)</span>' : `<button class="btn no" data-rev="${esc(u)}">tirar acesso</button>`)).join('')
     : '<li class="empty" style="background:none">ainda ninguém</li>';
 }
 function openAdmin() { $('a-msg').textContent = ''; renderAdmin(); $('admin').showModal(); }
@@ -822,63 +825,76 @@ if (!configured) {
   onSnapshot(ref('config/admin'), s => {
     adminUid = s.exists() ? String(s.data().uid || '') : null;
     isOwner = !!me && adminUid === me;
-    ready(); rebuild();
+    ready(); rebuild(); setupAdm();
   }, () => { adminUid = null; ready(); rebuild(); });
   onSnapshot(collection(fs, 'perfis'), s => {
     profiles = {};
     s.docs.forEach(x => { profiles[x.id] = cleanProfile(x.data() || {}); });
-    ready(); rebuild();
+    ready(); rebuild(); setupAdm();
   }, () => { ready(); rebuild(); });
   onSnapshot(collection(fs, 'aprovados'), s => {
     approved = new Set(s.docs.map(x => x.id));
-    syncReportSubs(); ready(); rebuild();
+    syncReportSubs(); ready(); rebuild(); setupAdm();
   }, () => { ready(); rebuild(); });
   onAuthStateChanged(auth, u => {
     me = u ? u.uid : null;
     isOwner = !!me && adminUid === me;
     rebuild();
+    setupAdm();
   });
 }
 
 /* entrar / criar conta */
 const AUTH_ERR = {
-  'auth/invalid-email': 'esse e-mail não parece certo',
+  'auth/invalid-email': 'esse codinome não serve: use letras e números',
   'auth/missing-password': 'falta a senha',
   'auth/weak-password': 'a senha precisa ter pelo menos 6 letras ou números',
-  'auth/email-already-in-use': 'esse e-mail já tem conta — use "entrar"',
-  'auth/invalid-credential': 'e-mail ou senha errados',
-  'auth/wrong-password': 'e-mail ou senha errados',
-  'auth/user-not-found': 'não achei conta com esse e-mail',
+  'auth/email-already-in-use': 'esse codinome já tem dono — se for você, use "entrar"',
+  'auth/invalid-credential': 'codinome ou senha errados',
+  'auth/wrong-password': 'codinome ou senha errados',
+  'auth/user-not-found': 'não achei ninguém com esse codinome',
   'auth/too-many-requests': 'muitas tentativas, espera um pouquinho',
   'auth/network-request-failed': 'sem internet?'
 };
 const authMsg = err => AUTH_ERR[err && err.code] || 'não deu: ' + (err && err.message ? err.message : 'tenta de novo');
+function isAdmEmail() { return !!(auth && auth.currentUser && auth.currentUser.email === ADM_EMAIL); }
+function myCodinome() {
+  const u = auth && auth.currentUser;
+  if (!u) return '';
+  return u.displayName || (u.email || '').split('@')[0];
+}
 async function doAuth(kind) {
   if (!auth) return;
-  const email = $('e-email').value.trim(), senha = $('e-senha').value;
+  const codinome = $('e-codinome').value.trim(), senha = $('e-senha').value;
+  const s = slug(codinome);
+  if (s.length < 2) { $('e-msg').textContent = 'escreve seu codinome (pelo menos 2 letras)'; return; }
   $('e-msg').textContent = '...';
   try {
-    if (kind === 'criar') await createUserWithEmailAndPassword(auth, email, senha);
-    else await signInWithEmailAndPassword(auth, email, senha);
+    if (kind === 'criar') {
+      const cred = await createUserWithEmailAndPassword(auth, s + '@' + DOMINIO, senha);
+      try { await updateProfile(cred.user, { displayName: codinome }); } catch {}
+    } else await signInWithEmailAndPassword(auth, s + '@' + DOMINIO, senha);
     $('e-senha').value = ''; $('e-msg').textContent = '';
     $('entrar').close();
-    setTimeout(() => { if (me && !profiles[me] && !$('perfil').open) openPerfil(); }, 600);
+    setTimeout(() => { if (me && !profiles[me] && !isAdmEmail() && !$('perfil').open) openPerfil(); }, 700);
   } catch (err) { $('e-msg').textContent = authMsg(err); }
 }
 $('eform').addEventListener('submit', e => { e.preventDefault(); doAuth(e.submitter && e.submitter.id === 'e-criar' ? 'criar' : 'entrar'); });
-$('e-esqueci').onclick = async () => {
-  const email = $('e-email').value.trim();
-  if (!email) { $('e-msg').textContent = 'escreve seu e-mail ali em cima primeiro'; return; }
-  try { await sendPasswordResetEmail(auth, email); $('e-msg').textContent = 'mandei um e-mail pra você trocar a senha'; }
-  catch (err) { $('e-msg').textContent = authMsg(err); }
-};
 async function sair() { if (auth) await signOut(auth); }
-async function claimAdmin() {
-  if (!me || adminUid) return;
-  ask('confirmar que você é a dona do caderno? só a primeira pessoa que fizer isso vira a dona, e não dá pra mudar depois pelo site.', 'sou a dona', async () => {
-    try { await setDoc(ref('config/admin'), { uid: me }); if (profiles[me]) await setDoc(ref('aprovados/' + me), { ok: true, em: Date.now() }); }
-    catch (err) { $('where').textContent = 'não deu: outra pessoa já é a dona'; }
-  });
+
+/* a conta "Mistica" é a adm: ganha o perfil pronto e aprova a si mesma */
+let admBusy = false;
+async function setupAdm() {
+  if (admBusy || mode !== 'on' || !me || !isAdmEmail()) return;
+  const falta = adminUid !== me || !profiles[me] || !approved.has(me);
+  if (!falta) return;
+  admBusy = true;
+  try {
+    if (adminUid === null) await setDoc(ref('config/admin'), { uid: me });
+    if (!profiles[me]) await setDoc(ref('perfis/' + me), { nome: 'Stassie', codinome: 'Mística', cor: '#4b1a7a', fonte: ADM_FONT, createdAt: Date.now(), updatedAt: Date.now() });
+    if (!approved.has(me)) await setDoc(ref('aprovados/' + me), { ok: true, em: Date.now() });
+  } catch (err) { console.warn('adm', err); }
+  finally { setTimeout(() => { admBusy = false; }, 1500); }
 }
 }
 </script>

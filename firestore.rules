@@ -12,18 +12,20 @@ service cloud.firestore {
     function isApproved() {
       return signedIn() && exists(/databases/$(database)/documents/aprovados/$(request.auth.uid));
     }
+    // A conta de codinome "Mistica" é a adm do caderno.
+    function isMistica() { return signedIn() && request.auth.token.email == 'mistica@scooby-gang.example.com'; }
     function shortText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
 
-    // Quem é a dona: a primeira pessoa que clicar em "sou a dona". Depois disso não muda mais pelo site.
+    // Quem é a adm: só a conta da Mística pode se registrar aqui. Depois disso não muda mais pelo site.
     match /config/admin {
       allow read: if true;
-      allow create: if signedIn()
+      allow create: if isMistica()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
       allow update, delete: if false;
     }
 
-    // Perfis: cada pessoa só mexe no próprio. A dona pode apagar (recusar).
+    // Perfis: cada pessoa só mexe no próprio. A adm pode apagar (recusar).
     match /perfis/{uid} {
       allow read: if true;
       allow create, update: if signedIn() && request.auth.uid == uid
@@ -31,11 +33,12 @@ service cloud.firestore {
         && shortText(request.resource.data.nome, 30)
         && shortText(request.resource.data.codinome, 30)
         && request.resource.data.cor is string && request.resource.data.cor.matches('^#[0-9a-fA-F]{6}$')
-        && shortText(request.resource.data.fonte, 40);
+        && shortText(request.resource.data.fonte, 40)
+        && (request.resource.data.fonte != 'Pinyon Script' || isMistica());
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
-    // Aprovações: só a dona escreve.
+    // Aprovações: só a adm escreve.
     match /aprovados/{uid} {
       allow read: if true;
       allow write: if isAdmin();

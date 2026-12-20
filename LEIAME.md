@@ -34,16 +34,16 @@ Um caderno-scrapbook que vira página como um livro de verdade. As contas e os r
 
 No Firebase, abra **Authentication → Configurações → Domínios autorizados → Adicionar domínio** e adicione `SEU-USUARIO.github.io`.
 
-## 4. Primeiro acesso (faça isso antes de mandar o link pros amigos!)
+## 4. Primeiro acesso (antes de mandar o link pros amigos!)
 
-1. Abra o site, clique em **entrar** e depois em **criar conta**, com seu e-mail e uma senha.
-2. Monte seu perfil: nome, codinome, cor e letra.
-3. Clique em **sou a dona**.
-   - Só a **primeira** pessoa que clicar vira a dona, e isso não muda mais pelo site.
-4. Pronto. Agora é só mandar o link. Quando alguém criar perfil, aparece um número no botão rosa **aprovar**.
+O login é feito com **codinome + senha**.
+
+1. A Stassie abre o site, clica em **entrar**, digita o codinome **`Mistica`** e a senha que ela escolher, e clica em **criar conta**.
+2. A conta "Mistica" vira **adm** automaticamente e já ganha o perfil pronto: Mística, letra roxa elegante (Pinyon Script, que é reservada pra ela).
+3. Depois disso, os outros criam conta do mesmo jeito, com o próprio codinome e senha. Quando alguém faz isso, aparece um número no botão rosa **aprovar**.
 
 ## Bom saber
 
 - No GitHub Pages gratuito, o repositório e o site são **públicos**: qualquer pessoa com o link vê as páginas, as fotos e os relatórios. Só quem tem perfil aprovado consegue escrever.
-- Para trocar uma foto, substitua o arquivo na pasta `img` com o **mesmo nome**.
-- Se você perder o acesso de dona, dá pra corrigir pelo console do Firebase: em **Firestore → config → admin**, troque o `uid` pelo seu. O seu `uid` aparece em **Authentication → Usuários**.
+- **Esqueceu a senha?** O site não manda e-mail. Quem tem acesso ao Firebase faz assim: abre **Authentication → Users**, apaga a conta da pessoa e ela cria de novo com o mesmo codinome. Os relatórios antigos dela não voltam sozinhos.
+- Para trocar uma foto, substitua o arquivo na pasta `img` mantendo o **mesmo nome**.
