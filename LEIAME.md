@@ -42,6 +42,12 @@ O login é feito com **codinome + senha**.
 2. A conta "Mistica" vira **adm** automaticamente e já ganha o perfil pronto: Mística, letra roxa elegante (Pinyon Script, que é reservada pra ela).
 3. Depois disso, os outros criam conta do mesmo jeito, com o próprio codinome e senha. Quando alguém faz isso, aparece um número no botão rosa **aprovar**.
 
+## Tramas e adesivos
+
+- **Tramas:** só a Mística vê o botão **nova trama**. Cada trama vira uma página de título grandona (sempre do lado direito do livro). Os relatórios enviados para ela aparecem logo depois, em ordem. Dá pra editar a trama pelo "editar" no canto da página dela, e excluir só enquanto ela não tem relatórios.
+- **Adesivos:** quem tem perfil aprovado vê o botão **adesivos**. Mande uma foto que a máquina recorta o fundo e coloca a borda branca. O adesivo fica disponível pra todo mundo usar nos relatórios.
+- Sempre que o arquivo `firestore.rules` mudar, ele precisa ser colado de novo em **Firestore Database → Rules → Publish**.
+
 ## Bom saber
 
 - No GitHub Pages gratuito, o repositório e o site são **públicos**: qualquer pessoa com o link vê as páginas, as fotos e os relatórios. Só quem tem perfil aprovado consegue escrever.

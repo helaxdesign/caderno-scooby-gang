@@ -133,6 +133,41 @@ fieldset.field{border:0;padding:0}
 #hold{display:none}
 @media (max-width:700px){#where{min-width:0;font-size:19px}.hint{display:none}}
 @media (prefers-reduced-motion:reduce){.leaf,.shade{transition-duration:.01s}}
+/* página de título da trama */
+.tp{position:absolute;inset:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:11cqw 7cqw 13cqw;gap:3cqw;
+ background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.5),transparent 60%),radial-gradient(circle at 85% 90%,rgba(160,120,70,.15),transparent 35%),var(--cream)}
+.tp .tape{top:3cqw}
+.tp .t1{left:4cqw;transform:rotate(-28deg)}
+.tp .t2{right:4cqw;left:auto;transform:rotate(24deg)}
+.tp>*{flex-shrink:0}
+.tp .tnum{font-size:4.6cqw}
+.tp .ttl{margin:0;line-height:1.2;font-weight:400;max-width:100%}
+.tp .ttl .w{gap:.04em}
+.tp .tdesc{margin:0;font-size:5.2cqw;line-height:1.3;max-height:30cqh;overflow:hidden;flex-shrink:1;min-height:2.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+.tp .tstk{width:19cqw;transform:rotate(-7deg)}
+.tp .tstk svg,.tp .tstk img,.sticker img{width:100%;display:block}
+.tp .tcount{font-family:"Special Elite",monospace;font-size:3.4cqw;margin:0;color:#6b5a4a}
+.tp .stamp{position:absolute;bottom:5cqw;right:6cqw;transform:rotate(-10deg)}
+.tp .write{font-family:"Permanent Marker",cursive;font-size:max(11px,3.6cqw);background:var(--yellow);color:var(--ink);border:0;padding:2cqw 4cqw;transform:rotate(-3deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.fl{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 calc(7cqw - 1px),rgba(70,110,160,.28) calc(7cqw - 1px) 7cqw) 0 14cqw/100% calc(100% - 22cqw) no-repeat,var(--cream);display:grid;place-items:center}
+.fl p{font-family:"Caveat",cursive;font-size:5cqw;color:rgba(42,29,21,.35);transform:rotate(-4deg)}
+/* máquina de adesivos */
+.sprev{min-height:200px;display:grid;place-items:center;margin:0 0 12px;border:1px dashed #c8b89c;padding:10px;
+ background:repeating-conic-gradient(#e6e0d4 0 25%,#f7f2e7 0 50%) 0 0/20px 20px}
+.sprev img{max-width:240px;max-height:240px;filter:drop-shadow(1px 3px 3px rgba(0,0,0,.35))}
+.sprev p{font-family:"Caveat",cursive;font-size:20px;color:#6b5a4a;margin:0;text-align:center}
+.sheetform input[type=file]{font:15px "Special Elite",monospace;max-width:100%;padding:8px 0}
+.sgrid{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.sgrid li{background:rgba(0,0,0,.04);padding:6px;text-align:center;font:12px "Special Elite",monospace;color:#6b5a4a;overflow-wrap:anywhere}
+.sgrid img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 4px}
+.sgrid button{border:0;background:none;color:#b3262e;font:15px "Caveat",cursive;min-height:32px;text-decoration:underline}
+.opts .stk img{width:38px;height:38px;object-fit:contain;display:block}
+.trlist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.trlist button{width:100%;text-align:left;border:0;background:rgba(0,0,0,.04);padding:10px 12px;min-height:48px;cursor:pointer;color:var(--ink)}
+.trlist button:hover{background:rgba(0,0,0,.08)}
+.trlist b{display:block;font:400 24px "Caveat",cursive;line-height:1.1}
+.trlist span{font:13px "Special Elite",monospace;color:#6b5a4a}
+
 /* conta */
 header{position:relative;gap:12px;flex-wrap:wrap}
 #acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -199,7 +234,7 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
     <button class="chip" data-go="0">símbolo</button>
     <button class="chip" data-go="1">membros</button>
     <button class="chip" data-go="10">mascotes</button>
-    <button class="chip" data-go="rel">relatórios</button>
+    <button class="chip" data-act="tramas">tramas</button>
     <button class="chip" data-go="new">+ novo relatório</button>
   </div>
   <p class="hint">arraste a ponta da página, clique nela ou use as setas do teclado</p>
@@ -209,6 +244,7 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
   <form class="sheetform" id="form" method="dialog">
     <h2 class="ransom" id="w-title" aria-label="Novo relatório"></h2>
     <p class="info" id="w-who"></p>
+    <label class="field"><span>trama</span><select id="f-trama"></select></label>
     <label class="field"><span>título do caso</span><input type="text" id="f-titulo" maxlength="70" placeholder="o mistério da biblioteca" required></label>
     <fieldset class="field"><legend>adesivo</legend><div class="opts" id="o-stk"></div></fieldset>
     <label class="field"><span>o relatório</span><textarea id="f-texto" maxlength="1400" placeholder="hoje a gente descobriu que..." required></textarea></label>
@@ -263,6 +299,55 @@ h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
     <p class="formmsg" id="a-msg" aria-live="polite"></p>
     <div class="row"><button type="button" class="btn go" data-close="admin">pronto</button></div>
   </div>
+</dialog>
+
+<dialog id="trama" aria-labelledby="tr-title">
+  <form class="sheetform" id="trform" method="dialog">
+    <h2 class="ransom" id="tr-title" aria-label="Trama"></h2>
+    <p class="info">Cada trama vira uma página de título grandona no caderno. Os relatórios mandados para ela aparecem logo depois, em ordem.</p>
+    <label class="field"><span>título da trama</span><input type="text" id="tr-titulo" maxlength="80" placeholder="o segredo da casa abandonada" required></label>
+    <label class="field"><span>descrição (opcional)</span><textarea id="tr-texto" maxlength="400" style="min-height:110px"></textarea></label>
+    <fieldset class="field"><legend>adesivo da capa</legend><div class="opts" id="o-tstk"></div></fieldset>
+    <p class="formmsg" id="tr-msg" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="btn red" id="tr-del" hidden>excluir trama</button>
+      <button type="button" class="btn no" data-close="trama">fechar</button>
+      <button type="submit" class="btn go" id="tr-salvar">salvar trama</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="indice" aria-labelledby="i-title">
+  <div class="sheetform">
+    <h2 class="ransom" id="i-title" aria-label="Tramas"></h2>
+    <ul class="trlist" id="i-list"></ul>
+    <div class="row">
+      <button type="button" class="btn" id="i-nova" style="background:var(--pink);color:#fff" hidden>nova trama</button>
+      <button type="button" class="btn go" data-close="indice">fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="adesivos" aria-labelledby="s-title">
+  <form class="sheetform" id="sform" method="dialog">
+    <h2 class="ransom" id="s-title" aria-label="Máquina de adesivos"></h2>
+    <p class="info">Mande uma foto que a máquina recorta o fundo e transforma em adesivo pra usar nos relatórios. Na primeira vez ela demora um pouquinho, porque baixa as ferramentas.</p>
+    <label class="field"><span>foto</span><input type="file" id="s-file" accept="image/*"></label>
+    <fieldset class="field"><legend>jeito do adesivo</legend><div class="opts" id="s-modos">
+      <input type="radio" name="smodo" id="smodo-0" value="recorte" checked><label for="smodo-0">recortar o fundo</label>
+      <input type="radio" name="smodo" id="smodo-1" value="redondo"><label for="smodo-1">redondo</label>
+      <input type="radio" name="smodo" id="smodo-2" value="inteiro"><label for="smodo-2">foto inteira</label>
+    </div></fieldset>
+    <div class="sprev" id="s-prev"><p>escolhe uma foto ali em cima</p></div>
+    <label class="field"><span>nome do adesivo</span><input type="text" id="s-nome" maxlength="30" placeholder="ex.: gato da Harper"></label>
+    <p class="formmsg" id="s-msg" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="btn no" data-close="adesivos">fechar</button>
+      <button type="submit" class="btn go" id="s-salvar" disabled>colar na coleção</button>
+    </div>
+    <h3>adesivos do grupo</h3>
+    <ul class="sgrid" id="s-lista"></ul>
+  </form>
 </dialog>
 
 <dialog id="confirm" aria-labelledby="c-txt">
@@ -344,12 +429,18 @@ $('w-title').innerHTML = ransom('novo relatório', 4);
 $('p-title').innerHTML = ransom('meu perfil', 5);
 $('e-title').innerHTML = ransom('entrar', 6);
 $('a-title').innerHTML = ransom('aprovar perfis', 8);
+$('tr-title').innerHTML = ransom('trama', 9);
+$('i-title').innerHTML = ransom('tramas', 10);
+$('s-title').innerHTML = ransom('máquina de adesivos', 11);
 $('rings').innerHTML = '<i></i>'.repeat(16);
 
 /* ---------- estado compartilhado ---------- */
 let db = null, me = null, isOwner = false, mode = 'loading';
 let auth = null, fs = null, adminUid = undefined;
 let profiles = {}, approved = new Set(), repsByUser = {}, subs = {}, reports = [], pendingGo = null;
+let tramas = {}, adesivos = {}, pendingTrama = null;
+const okImg = s => typeof s === 'string' && s.length < 400000 && /^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const okStk = k => STK[k] || /^c:[A-Za-z0-9_-]{1,40}$/.test(k || '');
 
 const myProfile = () => me && profiles[me];
 const amApproved = () => !!(me && profiles[me] && approved.has(me));
@@ -361,7 +452,26 @@ function cleanProfile(d) {
 }
 function cleanReport(d, id, uid) {
   return { id: String(id), uid, titulo: String(d.titulo || '').slice(0, 70), texto: String(d.texto || '').slice(0, 1400),
-    sticker: STK[d.sticker] ? d.sticker : 'estrela', createdAt: Number(d.createdAt) || 0 };
+    sticker: okStk(d.sticker) ? d.sticker : 'estrela', trama: String(d.trama || ''), createdAt: Number(d.createdAt) || 0 };
+}
+function cleanTrama(d, id) {
+  return { id: String(id), titulo: String(d.titulo || '').slice(0, 80), texto: String(d.texto || '').slice(0, 400),
+    sticker: okStk(d.sticker) ? d.sticker : 'lupa', createdAt: Number(d.createdAt) || 0 };
+}
+const tramaList = () => Object.values(tramas).sort((a, b) => a.createdAt - b.createdAt);
+/* adesivo: os prontos (desenho) ou os do grupo (foto) */
+function stickerHTML(key, extra = '') {
+  if (key && key.startsWith('c:')) {
+    const a = adesivos[key.slice(2)];
+    if (a && okImg(a.img)) return `<img src="${a.img}" alt="" draggable="false">`;
+    return svg('estrela', extra);
+  }
+  return svg(key, extra);
+}
+function stickerOpts(box, name, selected) {
+  const list = [...STK_NAMES.map(k => [k, k]), ...Object.values(adesivos).sort((a, b) => a.createdAt - b.createdAt).map(a => ['c:' + a.id, a.nome])];
+  if (!list.some(([k]) => k === selected)) selected = list[0][0];
+  $(box).innerHTML = list.map(([k, nome], i) => `<input type="radio" name="${name}" id="${name}-${i}" value="${esc(k)}" ${k === selected ? 'checked' : ''}><label for="${name}-${i}" class="stk" title="${esc(nome)}">${stickerHTML(k, 'aria-hidden="true"')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(nome)}</span></label>`).join('');
 }
 function collectReports() {
   reports = [];
@@ -372,12 +482,42 @@ function collectReports() {
 /* ---------- páginas ---------- */
 function pageList() {
   const P = IMG.map(([file, name]) => ({ kind: 'img', file, name }));
-  reports.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, name: 'relatório ' + (i + 1) }));
+  const short = t => t.length > 22 ? t.slice(0, 21) + '…' : t;
+  tramaList().forEach((t, k) => {
+    if (P.length % 2 === 1) P.push({ kind: 'fill', name: 'anotações' });  /* título sempre numa página da direita */
+    const rs = reports.filter(r => r.trama === t.id);
+    P.push({ kind: 'trama', t, k, count: rs.length, name: short(t.titulo) });
+    rs.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, trama: t, name: short(t.titulo) + ' · ' + (i + 1) }));
+  });
+  const soltos = reports.filter(r => !tramas[r.trama]);
+  soltos.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, name: 'relatório solto ' + (i + 1) }));
   P.push({ kind: 'new', name: 'página em branco' });
   return P;
 }
 
-function reportHTML(r, n) {
+function admLook() {
+  const p = adminUid && profiles[adminUid];
+  return p ? p : { cor: '#4b1a7a', fonte: ADM_FONT };
+}
+function tramaHTML(t, k, count) {
+  const R = rng(hash(t.id));
+  const len = [...t.titulo].length;
+  const size = len <= 12 ? 13 : len <= 22 ? 10.5 : len <= 40 ? 8.6 : 6.6;
+  const a = admLook();
+  return `<div class="tp">
+    <span class="tape t1" style="background:#3a55c9"></span><span class="tape t2" style="background:#c3242b"></span>
+    ${isOwner ? `<button class="rip" data-edit-trama="${esc(t.id)}" style="left:3cqw;right:auto;top:auto;bottom:3cqw" aria-label="Editar a trama">editar</button>` : ''}
+    <div class="tnum ransom" aria-label="Trama ${k + 1}">${ransom('trama #' + (k + 1), k + 3)}</div>
+    <h2 class="ttl ransom" style="font-size:${size}cqw">${ransom(t.titulo, 1)}</h2>
+    ${t.texto ? `<p class="tdesc" style="color:${a.cor};font-family:'${a.fonte}',cursive;font-size:${(5.2 * fontK(a.fonte)).toFixed(2)}cqw">${esc(t.texto)}</p>` : ''}
+    <div class="tstk sticker" style="position:static;transform:rotate(${(R()*16-8).toFixed(0)}deg)">${stickerHTML(t.sticker, 'style="filter:url(#rough)"')}</div>
+    <p class="tcount">${count === 1 ? '1 relatório' : count + ' relatórios'}</p>
+    ${amApproved() ? `<button class="write" data-act="write" data-trama="${esc(t.id)}">escrever nessa trama</button>` : ''}
+    <div class="stamp">CASO ABERTO</div>
+  </div>`;
+}
+
+function reportHTML(r, n, t) {
   const R = rng(hash(r.id));
   const tapes = ['#3a55c9', '#c3242b', '#a0186f', '#3f7d1f', '#e0b52a'];
   const p = profiles[r.uid] || { codinome: 'alguém', nome: '', cor: '#222222', fonte: 'Caveat' };
@@ -388,12 +528,12 @@ function reportHTML(r, n) {
     <span class="tape" style="background:${tapes[Math.floor(R()*tapes.length)]};transform:rotate(${(R()*10-5).toFixed(1)}deg)"></span>
     ${canDelete(r.uid) ? `<button class="rip" data-rip="${esc(r.uid)}|${esc(r.id)}" aria-label="Arrancar o relatório ${n}">arrancar</button>` : ''}
     <div class="head ransom" aria-label="Relatório ${n}">${ransom('relatório #' + n, n)}</div>
-    <p class="meta" style="color:${p.cor};font-family:'${p.fonte}',cursive">por ${esc(who)}${date ? ' · ' + esc(date) : ''}</p>
+    <p class="meta" style="color:${p.cor};font-family:'${p.fonte}',cursive">por ${esc(who)}${date ? ' · ' + esc(date) : ''}${t ? '<br>trama: ' + esc(t.titulo) : ''}</p>
     <div class="sheet" style="color:${p.cor};font-family:'${p.fonte}',cursive">
       <h2>${esc(r.titulo)}</h2>
       <p class="body">${esc(r.texto)}</p>
     </div>
-    <div class="sticker" style="${pos};transform:rotate(${(R()*30-15).toFixed(0)}deg)">${svg(r.sticker, 'style="filter:url(#rough)"')}</div>
+    <div class="sticker" style="${pos};transform:rotate(${(R()*30-15).toFixed(0)}deg)">${stickerHTML(r.sticker, 'style="filter:url(#rough)"')}</div>
     <div class="stamp">SCOOBY GANG</div>
   </div>`;
 }
@@ -420,7 +560,9 @@ function faceHTML(p, side) {
   if (!p) return `<div class="face ${side}"><div class="np"></div><div class="shade"></div></div>`;
   let inner = '';
   if (p.kind === 'img') inner = `<img src="img/${p.file}.jpg" alt="Página de apresentação: ${esc(p.name)}" decoding="async" draggable="false">`;
-  else if (p.kind === 'rep') inner = reportHTML(p.r, p.n);
+  else if (p.kind === 'rep') inner = reportHTML(p.r, p.n, p.trama);
+  else if (p.kind === 'trama') inner = tramaHTML(p.t, p.k, p.count);
+  else if (p.kind === 'fill') inner = '<div class="fl"><p>anotações</p></div>';
   else inner = newHTML();
   return `<div class="face ${side}">${inner}<div class="shade"></div></div>`;
 }
@@ -558,8 +700,7 @@ addEventListener('keydown', e => {
 });
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   const g = b.dataset.go;
-  if (g === 'rel') goPage(reports.length ? IMG.length : P.length - 1);
-  else if (g === 'new') { goPage(P.length - 1); if (amApproved()) setTimeout(openWrite, 110 * Math.abs(L - cur) + 300); }
+  if (g === 'new') { goPage(P.length - 1); if (amApproved()) setTimeout(openWrite, 110 * Math.abs(L - cur) + 300); }
   else goPage(+g);
 });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).close());
@@ -595,6 +736,8 @@ function renderAcct() {
     const p = myProfile();
     h = `<button class="tag me" data-act="perfil" style="font-family:'${p.fonte}',cursive;color:${p.cor};font-size:20px">${esc(p.codinome)}${amApproved() ? '' : ' · esperando aprovação'}</button>`;
   }
+  if (amApproved()) h += '<button class="tag" data-act="adesivos" style="background:#f7c9d6">adesivos</button>';
+  if (isOwner) h += '<button class="tag adm" data-act="novatrama" style="background:#4b1a7a">nova trama</button>';
   if (isOwner) h += `<button class="tag adm" data-act="admin">aprovar${pend ? `<span class="n">${pend}</span>` : ''}</button>`;
   if (me) h += '<button class="tag" data-act="sair">sair</button>';
   a.innerHTML = h;
@@ -606,7 +749,10 @@ document.addEventListener('click', e => {
   if (act === 'entrar') openEntrar();
   if (act === 'perfil') openPerfil();
   if (act === 'admin') openAdmin();
-  if (act === 'write') openWrite();
+  if (act === 'write') openWrite(b.dataset.trama);
+  if (act === 'tramas') openIndice();
+  if (act === 'novatrama') openTrama();
+  if (act === 'adesivos') openAdesivos();
   if (act === 'sair') sair();
 });
 
@@ -725,7 +871,7 @@ $('admin').addEventListener('click', async e => {
 });
 
 /* ---------- relatório ---------- */
-$('o-stk').innerHTML = STK_NAMES.map((s, i) => `<input type="radio" name="sticker" id="stk-${i}" value="${s}" ${i ? '' : 'checked'}><label for="stk-${i}" class="stk" title="${s}">${svg(s, 'aria-hidden="true"')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${s}</span></label>`).join('');
+stickerOpts('o-stk', 'sticker', 'estrela');
 
 function paintText() {
   const p = myProfile() || { cor: '#222222', fonte: 'Caveat' };
@@ -735,14 +881,24 @@ function paintText() {
 }
 $('form').addEventListener('input', paintText);
 
-function openWrite() {
+function openWrite(tramaId) {
   if (!amApproved()) return me ? openPerfil() : openEntrar();
   const p = myProfile();
+  const ts = tramaList();
+  const sel = tramas[tramaId] ? tramaId : (tramas[$('f-trama').value] ? $('f-trama').value : (ts.length ? ts[ts.length - 1].id : ''));
+  $('f-trama').innerHTML = ts.length ? ts.map(t => `<option value="${esc(t.id)}" ${t.id === sel ? 'selected' : ''}>${esc(t.titulo)}</option>`).join('')
+    : '<option value="">a Mística ainda não abriu nenhuma trama</option>';
+  $('f-trama').disabled = !ts.length;
+  $('f-enviar').disabled = !ts.length;
+  const cs = document.querySelector('[name=sticker]:checked');
+  stickerOpts('o-stk', 'sticker', cs ? cs.value : 'estrela');
   $('w-who').textContent = `escrevendo como ${p.codinome}`;
   $('w-who').style.cssText = `color:${p.cor};font-family:'${p.fonte}',cursive`;
   $('formmsg').textContent = ''; paintText(); $('write').showModal(); $('f-titulo').focus();
 }
 $('leaves').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit-trama]');
+  if (ed) return openTrama(ed.dataset.editTrama);
   const rip = e.target.closest('[data-rip]');
   if (!rip) return;
   const [uid, id] = rip.dataset.rip.split('|');
@@ -758,8 +914,10 @@ $('form').addEventListener('submit', async e => {
   if (saving || !db || !amApproved()) return;
   const titulo = $('f-titulo').value.trim(), texto = $('f-texto').value.trim();
   if (!titulo || !texto) { $('formmsg').textContent = 'falta o título ou o relatório!'; return; }
+  const trama = $('f-trama').value;
+  if (!tramas[trama]) { $('formmsg').textContent = 'escolhe uma trama'; return; }
   const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const rec = { titulo, texto, sticker: document.querySelector('[name=sticker]:checked').value, createdAt: Date.now() };
+  const rec = { titulo, texto, trama, sticker: document.querySelector('[name=sticker]:checked').value, createdAt: Date.now() };
   saving = true; $('f-enviar').disabled = true; $('formmsg').textContent = 'colando...';
   try {
     pendingGo = id;
@@ -772,6 +930,210 @@ $('form').addEventListener('submit', async e => {
   } finally { saving = false; $('f-enviar').disabled = false; }
 });
 
+/* ---------- tramas (só a adm cria) ---------- */
+let editTrama = null;
+function openTrama(id) {
+  if (!isOwner) return;
+  const t = id && tramas[id];
+  editTrama = t ? t.id : null;
+  $('tr-titulo').value = t ? t.titulo : '';
+  $('tr-texto').value = t ? t.texto : '';
+  stickerOpts('o-tstk', 'tsticker', t ? t.sticker : 'lupa');
+  const n = t ? reports.filter(r => r.trama === t.id).length : 0;
+  $('tr-del').hidden = !t;
+  $('tr-del').disabled = n > 0;
+  $('tr-del').title = n > 0 ? 'só dá pra excluir uma trama sem relatórios' : '';
+  $('tr-msg').textContent = t && n > 0 ? `essa trama tem ${n} relatório(s), então não dá pra excluir` : '';
+  if ($('indice').open) $('indice').close();
+  $('trama').showModal();
+  $('tr-titulo').focus();
+}
+$('trform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!isOwner || !db) return;
+  const titulo = $('tr-titulo').value.trim(), texto = $('tr-texto').value.trim();
+  if (!titulo) { $('tr-msg').textContent = 'falta o título da trama!'; return; }
+  const sk = document.querySelector('[name=tsticker]:checked');
+  const old = editTrama && tramas[editTrama];
+  const id = old ? old.id : 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  $('tr-salvar').disabled = true; $('tr-msg').textContent = 'salvando...';
+  try {
+    await db.doc('tramas/' + id).set({ titulo, texto, sticker: sk ? sk.value : 'lupa', createdAt: old ? old.createdAt : Date.now() });
+    pendingTrama = id;
+    $('trama').close();
+  } catch (err) { $('tr-msg').textContent = 'não deu: ' + (err && err.message ? err.message : 'tenta de novo'); }
+  finally { $('tr-salvar').disabled = false; }
+});
+$('tr-del').onclick = () => {
+  const t = editTrama && tramas[editTrama];
+  if (!t || reports.some(r => r.trama === t.id)) return;
+  $('trama').close();
+  ask(`excluir a trama "${t.titulo}"?`, 'excluir', async () => {
+    try { await db.doc('tramas/' + t.id).delete(); } catch (err) { $('where').textContent = 'não deu pra excluir a trama'; }
+  });
+};
+
+function renderIndice() {
+  const ts = tramaList();
+  $('i-list').innerHTML = ts.length ? ts.map((t, k) => {
+    const n = reports.filter(r => r.trama === t.id).length;
+    return `<li><button type="button" data-ir="${esc(t.id)}"><b>${esc(t.titulo)}</b><span>trama #${k + 1} · ${n === 1 ? '1 relatório' : n + ' relatórios'}</span></button></li>`;
+  }).join('') : '<li class="empty">a Mística ainda não abriu nenhuma trama</li>';
+  $('i-nova').hidden = !isOwner;
+}
+function openIndice() { renderIndice(); $('indice').showModal(); }
+$('i-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-ir]');
+  if (!b) return;
+  const idx = P.findIndex(p => p.kind === 'trama' && p.t.id === b.dataset.ir);
+  $('indice').close();
+  if (idx >= 0) goPage(idx);
+});
+$('i-nova').onclick = () => openTrama();
+
+/* ---------- máquina de adesivos ---------- */
+const BG_LIB = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+let sFile = null, sResult = null, sBusy = 0;
+function renderAdesivos() {
+  const list = Object.values(adesivos).sort((a, b) => b.createdAt - a.createdAt);
+  $('s-lista').innerHTML = list.length ? list.map(a => {
+    const p = profiles[a.uid];
+    return `<li>${okImg(a.img) ? `<img src="${a.img}" alt="">` : ''}${esc(a.nome)}<br><small>${esc(p ? p.codinome : '')}</small>${canDelete(a.uid) ? `<br><button type="button" data-sdel="${esc(a.id)}">tirar</button>` : ''}</li>`;
+  }).join('') : '<li style="grid-column:1/-1">ainda não tem nenhum</li>';
+}
+function openAdesivos() {
+  if (!amApproved()) return;
+  renderAdesivos();
+  $('s-msg').textContent = '';
+  $('adesivos').showModal();
+}
+$('s-lista').addEventListener('click', e => {
+  const b = e.target.closest('[data-sdel]');
+  if (!b) return;
+  const a = adesivos[b.dataset.sdel];
+  if (!a) return;
+  $('adesivos').close();
+  ask(`tirar o adesivo "${a.nome}" da coleção? onde ele estava colado vira uma estrela.`, 'tirar', async () => {
+    try { await db.doc('adesivos/' + a.id).delete(); } catch (err) { $('where').textContent = 'não deu pra tirar o adesivo'; }
+    openAdesivos();
+  });
+});
+
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function toCanvas(img, max) {
+  const k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+  c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function trim(c) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 12) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (x1 < 0) return null;
+  const o = document.createElement('canvas');
+  o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o;
+}
+/* borda branca de adesivo recortado */
+function dieCut(src, box) {
+  const k = Math.min(1, box / Math.max(src.width, src.height));
+  const w = Math.round(src.width * k), h = Math.round(src.height * k);
+  const r = Math.max(4, Math.round(box * .03)), pad = r + 3;
+  const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+  const sx = sil.getContext('2d');
+  sx.drawImage(src, 0, 0, w, h);
+  sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#fff'; sx.fillRect(0, 0, w, h);
+  const o = document.createElement('canvas'); o.width = w + pad * 2; o.height = h + pad * 2;
+  const ox = o.getContext('2d');
+  for (let a = 0; a < 32; a++) {
+    const t = a / 32 * Math.PI * 2;
+    ox.drawImage(sil, pad + Math.cos(t) * r, pad + Math.sin(t) * r);
+  }
+  ox.drawImage(sil, pad, pad);
+  ox.drawImage(src, 0, 0, src.width, src.height, pad, pad, w, h);
+  return o;
+}
+function exportSticker(c) {
+  let url = c.toDataURL('image/webp', .9);
+  if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
+  return url;
+}
+function shape(c, modo) {
+  const o = document.createElement('canvas');
+  if (modo === 'redondo') {
+    const s = Math.min(c.width, c.height);
+    o.width = o.height = s;
+    const x = o.getContext('2d');
+    x.beginPath(); x.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2); x.clip();
+    x.drawImage(c, (c.width - s) / 2, (c.height - s) / 2, s, s, 0, 0, s, s);
+  } else {
+    o.width = c.width; o.height = c.height;
+    const x = o.getContext('2d'), r = Math.min(c.width, c.height) * .06;
+    x.beginPath(); x.roundRect ? x.roundRect(0, 0, c.width, c.height, r) : x.rect(0, 0, c.width, c.height); x.clip();
+    x.drawImage(c, 0, 0);
+  }
+  return o;
+}
+async function makeSticker() {
+  if (!sFile) return;
+  const job = ++sBusy;
+  sResult = null; $('s-salvar').disabled = true;
+  const modo = document.querySelector('[name=smodo]:checked').value;
+  const say = t => { if (job === sBusy) $('s-prev').innerHTML = `<p>${esc(t)}</p>`; };
+  try {
+    say('a máquina está trabalhando...');
+    const url = URL.createObjectURL(sFile);
+    const img = await loadImg(url);
+    URL.revokeObjectURL(url);
+    let base = toCanvas(img, 1024), cut;
+    if (modo === 'recorte') {
+      const lib = await import(BG_LIB);
+      const blob = await new Promise(ok => base.toBlob(ok, 'image/png'));
+      const out = await lib.removeBackground(blob, {
+        model: 'isnet_quint8', output: { format: 'image/png' },
+        progress: (key, cur, total) => { if (/fetch/.test(key) && total) say(`baixando a máquina... ${Math.round(cur / total * 100)}%`); else say('recortando o fundo...'); }
+      });
+      const u2 = URL.createObjectURL(out);
+      const im2 = await loadImg(u2);
+      URL.revokeObjectURL(u2);
+      cut = trim(toCanvas(im2, 1024));
+      if (!cut) throw new Error('não achei nada na foto pra recortar');
+    } else cut = shape(base, modo);
+    let box = 300, data = exportSticker(dieCut(cut, box));
+    while (data.length > 380000 && box > 140) { box -= 50; data = exportSticker(dieCut(cut, box)); }
+    if (job !== sBusy) return;
+    sResult = data;
+    $('s-prev').innerHTML = `<img src="${data}" alt="Prévia do adesivo">`;
+    $('s-salvar').disabled = false;
+    if (!$('s-nome').value.trim()) $('s-nome').value = (sFile.name || 'adesivo').replace(/\.[^.]+$/, '').slice(0, 30);
+  } catch (err) {
+    if (job !== sBusy) return;
+    say('não deu pra fazer esse adesivo: ' + (err && err.message ? err.message : 'tenta outra foto') + '. Tenta o jeito "redondo".');
+  }
+}
+$('s-file').addEventListener('change', () => { sFile = $('s-file').files[0] || null; $('s-nome').value = ''; makeSticker(); });
+$('s-modos').addEventListener('change', makeSticker);
+$('sform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!sResult || !amApproved() || !db) return;
+  const nome = $('s-nome').value.trim() || 'adesivo';
+  if (!okImg(sResult)) { $('s-msg').textContent = 'esse adesivo ficou grande demais, tenta outra foto'; return; }
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  $('s-salvar').disabled = true; $('s-msg').textContent = 'colando...';
+  try {
+    await db.doc('adesivos/' + id).set({ uid: me, nome, img: sResult, createdAt: Date.now() });
+    $('s-msg').textContent = 'pronto! agora ele aparece na hora de escrever um relatório';
+    sResult = null; sFile = null; $('s-file').value = ''; $('s-nome').value = '';
+    $('s-prev').innerHTML = '<p>escolhe outra foto, se quiser</p>';
+  } catch (err) { $('s-msg').textContent = 'não deu: ' + (err && err.message ? err.message : 'tenta de novo'); $('s-salvar').disabled = false; }
+});
+
 /* ---------- redesenho ---------- */
 let rbTimer = null;
 function rebuild() {
@@ -781,9 +1143,15 @@ function rebuild() {
     build();
     renderAcct();
     if ($('admin').open) renderAdmin();
+    if ($('indice').open) renderIndice();
+    if ($('adesivos').open) renderAdesivos();
     if (pendingGo) {
-      const idx = reports.findIndex(r => r.id === pendingGo);
-      if (idx >= 0) { pendingGo = null; setTimeout(() => goPage(IMG.length + idx), 200); }
+      const idx = P.findIndex(p => p.kind === 'rep' && p.r.id === pendingGo);
+      if (idx >= 0) { pendingGo = null; setTimeout(() => goPage(idx), 200); }
+    }
+    if (pendingTrama) {
+      const idx = P.findIndex(p => p.kind === 'trama' && p.t.id === pendingTrama);
+      if (idx >= 0) { pendingTrama = null; setTimeout(() => goPage(idx), 200); }
     }
   }, 60);
 }
@@ -821,7 +1189,7 @@ if (!configured) {
   auth = getAuth(app); fs = getFirestore(app); db = dbShim;
   const timer = setTimeout(() => { if (mode === 'loading') { mode = 'off'; rebuild(); } }, 15000);
   let got = 0;
-  const ready = () => { if (++got >= 3 && mode === 'loading') { clearTimeout(timer); mode = 'on'; } };
+  const ready = () => { if (++got >= 5 && mode === 'loading') { clearTimeout(timer); mode = 'on'; } };
   onSnapshot(ref('config/admin'), s => {
     adminUid = s.exists() ? String(s.data().uid || '') : null;
     isOwner = !!me && adminUid === me;
@@ -831,6 +1199,19 @@ if (!configured) {
     profiles = {};
     s.docs.forEach(x => { profiles[x.id] = cleanProfile(x.data() || {}); });
     ready(); rebuild(); setupAdm();
+  }, () => { ready(); rebuild(); });
+  onSnapshot(collection(fs, 'tramas'), s => {
+    tramas = {};
+    s.docs.forEach(x => { tramas[x.id] = cleanTrama(x.data() || {}, x.id); });
+    ready(); rebuild();
+  }, () => { ready(); rebuild(); });
+  onSnapshot(collection(fs, 'adesivos'), s => {
+    adesivos = {};
+    s.docs.forEach(x => {
+      const d = x.data() || {};
+      if (okImg(d.img)) adesivos[x.id] = { id: x.id, uid: String(d.uid || ''), nome: String(d.nome || 'adesivo').slice(0, 30), img: d.img, createdAt: Number(d.createdAt) || 0 };
+    });
+    ready(); rebuild();
   }, () => { ready(); rebuild(); });
   onSnapshot(collection(fs, 'aprovados'), s => {
     approved = new Set(s.docs.map(x => x.id));
