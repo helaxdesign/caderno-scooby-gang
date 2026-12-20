@@ -1,0 +1,61 @@
+rules_version = '2';
+// Regras do caderno dos Scooby Gang.
+// Cole este arquivo inteiro em: Console do Firebase → Firestore Database → Regras → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function adminDoc() { return /databases/$(database)/documents/config/admin; }
+    function isAdmin() {
+      return signedIn() && exists(adminDoc()) && get(adminDoc()).data.uid == request.auth.uid;
+    }
+    function isApproved() {
+      return signedIn() && exists(/databases/$(database)/documents/aprovados/$(request.auth.uid));
+    }
+    function shortText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+
+    // Quem é a dona: a primeira pessoa que clicar em "sou a dona". Depois disso não muda mais pelo site.
+    match /config/admin {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Perfis: cada pessoa só mexe no próprio. A dona pode apagar (recusar).
+    match /perfis/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'codinome', 'cor', 'fonte', 'createdAt', 'updatedAt'])
+        && shortText(request.resource.data.nome, 30)
+        && shortText(request.resource.data.codinome, 30)
+        && request.resource.data.cor is string && request.resource.data.cor.matches('^#[0-9a-fA-F]{6}$')
+        && shortText(request.resource.data.fonte, 40);
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // Aprovações: só a dona escreve.
+    match /aprovados/{uid} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Relatórios: cada pessoa aprovada escreve só na própria pasta.
+    match /rel/{uid}/itens/{id} {
+      allow read: if true;
+      allow create: if isApproved() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['titulo', 'texto', 'sticker', 'createdAt'])
+        && shortText(request.resource.data.titulo, 70)
+        && shortText(request.resource.data.texto, 1400)
+        && request.resource.data.sticker is string;
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // Todo o resto fica fechado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

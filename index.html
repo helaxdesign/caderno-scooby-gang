@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno dos Scooby Gang</title>
+<meta name="description" content="O caderno dos Scooby Gang: um scrapbook de RPG que vira página como um livro de verdade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Anton&family=Annie+Use+Your+Telescope&family=Architects+Daughter&family=Caveat:wght@500;700&family=Cedarville+Cursive&family=Coming+Soon&family=Covered+By+Your+Grace&family=Dancing+Script&family=Gloria+Hallelujah&family=Gochi+Hand&family=Homemade+Apple&family=Indie+Flower&family=Just+Another+Hand&family=Kalam:wght@400;700&family=La+Belle+Aurore&family=Marck+Script&family=Mrs+Saint+Delafield&family=Nanum+Pen+Script&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Reenie+Beanie&family=Rock+Salt&family=Rye&family=Sacramento&family=Satisfy&family=Schoolbell&family=Shadows+Into+Light&family=Special+Elite&family=Swanky+and+Moo+Moo&family=Waiting+for+the+Sunrise&family=Zeyada&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wood:#4a2a18;--cream:#f3ead6;--leather:#8b4a2c;--ink:#2a1d15;--pink:#e5467e;--yellow:#f4d35e;--maroon:#7a2430;--pw:300px;--ph:418px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--cream);font:16px/1.5 "Patrick Hand",system-ui,sans-serif;overflow:hidden;
+background:
+ radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.55) 100%),
+ repeating-linear-gradient(178deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.09) 7px 9px,rgba(255,220,180,.03) 9px 15px,rgba(0,0,0,.05) 15px 22px),
+ repeating-linear-gradient(2deg,rgba(0,0,0,.06) 0 40px,rgba(255,200,150,.04) 40px 90px,rgba(0,0,0,.08) 90px 130px),
+ linear-gradient(160deg,#5c351f,#3d2113 60%,#2e180d);
+display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+header{display:flex;align-items:center;justify-content:center;padding:12px 16px 4px;flex:none}
+.ransom{display:inline-flex;flex-wrap:wrap;gap:.12em .38em;line-height:1;justify-content:center}
+.ransom .w{display:inline-flex;gap:.06em;white-space:nowrap;font-weight:400}
+.ransom span{display:inline-block;padding:.08em .14em .04em;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.ransom .sp{width:.35em;box-shadow:none;padding:0}
+h1{margin:0;font-size:clamp(20px,3.4vw,34px);font-weight:400}
+
+#stage{flex:1;display:grid;place-items:center;padding:8px 12px;perspective:2600px;min-height:0}
+#book{position:relative;width:calc(var(--pw)*2);height:var(--ph);transform-style:preserve-3d}
+#book::before{content:"";position:absolute;inset:calc(var(--ph)*-.028) calc(var(--pw)*-.05);border-radius:14px;
+ background:radial-gradient(circle at 30% 20%,rgba(255,190,150,.18),transparent 50%),repeating-linear-gradient(95deg,rgba(0,0,0,.12) 0 3px,rgba(255,255,255,.04) 3px 6px),linear-gradient(135deg,#9a5534,#6e3520);
+ box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 20px rgba(0,0,0,.5);transform:translateZ(-2px)}
+.static{position:absolute;top:0;width:50%;height:100%;border-radius:5.1%/3.7%;overflow:hidden}
+#inside-front{left:0}
+#inside-back{right:0}
+.leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.45,.05,.3,1);will-change:transform}
+.leaf.drag{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5.1%/3.7%;overflow:hidden;background:var(--cream);container-type:size}
+.face.back{transform:rotateY(180deg)}
+.face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
+.face::after,.static::after{content:"";position:absolute;inset:0;pointer-events:none}
+.face.front::after{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 6%,transparent 12%)}
+.face.back::after{background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 6%,transparent 12%)}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .85s}
+.leaf.drag .shade{transition:none}
+#rings{position:absolute;left:50%;top:3%;bottom:3%;width:calc(var(--pw)*.16);transform:translateX(-50%) translateZ(30px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:999}
+#rings i{display:block;height:calc(var(--ph)*.022);border-radius:40%/50%;border:calc(var(--ph)*.006) solid #c9a35a;border-top-color:#f1d79a;border-bottom-color:#7d5f26;box-shadow:0 2px 3px rgba(0,0,0,.45)}
+
+/* capa por dentro */
+.cover{background:radial-gradient(circle at 30% 25%,rgba(255,200,160,.16),transparent 55%),repeating-linear-gradient(95deg,rgba(0,0,0,.14) 0 3px,rgba(255,255,255,.05) 3px 6px),linear-gradient(135deg,#8c4a2c,#5e2c19);container-type:size;display:grid;place-items:center}
+.label{width:72%;background:var(--cream);color:var(--ink);padding:7cqw 6cqw;transform:rotate(-2deg);box-shadow:0 4px 10px rgba(0,0,0,.45);text-align:center;position:relative}
+.label .tape{top:-3.5cqw;left:30%}
+.label p{margin:0;font-family:"Homemade Apple",cursive;font-size:3.6cqw;line-height:1.6;color:#4b1a7a}
+.label .big{font-size:9cqw;margin:4cqw 0}
+.label small{display:block;margin-top:4cqw;font-family:"Caveat",cursive;font-size:4.6cqw;color:#b3262e}
+.tape{position:absolute;width:30cqw;height:8cqw;opacity:.88;transform:rotate(-5deg);clip-path:polygon(2% 8%,10% 0,22% 9%,35% 1%,50% 8%,64% 0,78% 7%,90% 0,100% 10%,97% 50%,100% 92%,88% 100%,75% 92%,60% 100%,46% 93%,30% 100%,16% 92%,4% 100%,0 60%);box-shadow:inset 0 0 6px rgba(0,0,0,.15)}
+
+/* página de relatório */
+.rp{position:absolute;inset:0;padding:10cqw 7cqw 6cqw 9cqw;display:flex;flex-direction:column;color:var(--ink);
+ background:radial-gradient(circle at 80% 12%,rgba(180,140,80,.10),transparent 30%),radial-gradient(circle at 15% 85%,rgba(160,120,70,.12),transparent 35%),var(--cream)}
+.rp .tape{top:3cqw;left:36%}
+.rp .head{font-size:6.2cqw;align-self:flex-start;transform:rotate(-2deg);margin-bottom:2.5cqw}
+.rp .meta{font-family:"Caveat",cursive;font-size:4.6cqw;margin:0 0 2cqw;color:#4b1a7a}
+.rp .sheet{flex:1;display:flex;flex-direction:column;background:#efe9dc;padding:4cqw 5cqw 4cqw 8cqw;position:relative;box-shadow:1px 2px 6px rgba(0,0,0,.18);transform:rotate(.6deg);min-height:0}
+.rp .sheet::before{content:"";position:absolute;left:5.5cqw;top:0;bottom:0;border-left:1px solid rgba(200,60,60,.45)}
+.rp h2{margin:0 0 1.5cqw;font-weight:400;font-size:calc(var(--f,1)*7.4cqw);line-height:1.1}
+.rp .body{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;font-size:calc(var(--f,1)*4.7cqw);line-height:1.5em;
+ background:repeating-linear-gradient(to bottom,transparent 0 calc(1.5em - 1px),rgba(70,110,160,.32) calc(1.5em - 1px) 1.5em)}
+.stamp{font-family:"Anton",sans-serif;color:#c3242b;border:.6cqw solid #c3242b;border-radius:1.2cqw;padding:.4cqw 2cqw;font-size:5.6cqw;letter-spacing:.02em;line-height:1.15;opacity:.82;filter:url(#rough)}
+.rp .stamp{position:absolute;right:6cqw;bottom:4cqw;transform:rotate(-9deg)}
+.sticker{position:absolute;width:20cqw;filter:drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff) drop-shadow(1px 3px 3px rgba(0,0,0,.35))}
+.rip{position:absolute;top:2.5cqw;right:3cqw;border:0;background:none;font-family:"Caveat",cursive;font-size:max(13px,3.6cqw);color:#8a3a3a;opacity:.55;padding:1cqw 2cqw;z-index:3}
+.back .rip{right:auto;left:3cqw}
+.rip:hover,.rip:focus-visible{opacity:1;text-decoration:underline}
+
+/* página nova */
+.np{position:absolute;inset:0;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;padding:10cqw;text-align:center}
+.np p{margin:0;font-family:"Homemade Apple",cursive;font-size:4.2cqw;line-height:1.7;color:#1b2a8c}
+.np .write{font-family:"Permanent Marker",cursive;font-size:max(14px,5.4cqw);background:var(--yellow);color:var(--ink);border:0;padding:3cqw 6cqw;transform:rotate(-3deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.np .write:hover{transform:rotate(-1deg) scale(1.04)}
+.np .status{font-family:"Caveat",cursive;font-size:max(13px,3.8cqw);color:#6e1423;min-height:1.4em}
+
+/* controles */
+nav{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:4px 12px 14px}
+.arrow{width:48px;height:48px;border-radius:50%;border:2px solid rgba(243,234,214,.5);background:rgba(0,0,0,.25);display:grid;place-items:center}
+.arrow:hover:not(:disabled){background:rgba(0,0,0,.45);border-color:var(--cream)}
+.arrow:disabled{opacity:.3;cursor:default}
+.arrow svg{width:22px;height:22px}
+#where{font-family:"Caveat",cursive;font-size:22px;min-width:12em;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{border:0;background:var(--cream);color:var(--ink);font-family:"Special Elite",monospace;font-size:14px;padding:8px 12px;min-height:40px;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.chip:nth-child(1){transform:rotate(-2deg)}.chip:nth-child(2){transform:rotate(1.5deg);background:#f7c9d6}.chip:nth-child(3){transform:rotate(-1deg);background:#d9e6f7}.chip:nth-child(4){transform:rotate(2deg);background:var(--yellow)}.chip:nth-child(5){transform:rotate(-1.5deg)}
+.chip:hover{filter:brightness(1.07)}
+.hint{width:100%;text-align:center;font-size:13px;opacity:.65;margin:0}
+
+/* dialogs */
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(640px,94vw);width:100%}
+dialog::backdrop{background:rgba(20,10,5,.72)}
+.sheetform{background:var(--cream);padding:28px 26px 22px 40px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:92vh;overflow:auto;
+ background-image:linear-gradient(90deg,transparent 28px,rgba(200,60,60,.4) 28px 29px,transparent 29px)}
+.sheetform h2{margin:0 0 14px;font-size:30px;font-weight:400}
+.field{margin:0 0 14px}
+.field>span,.field legend{display:block;font-family:"Special Elite",monospace;font-size:14px;color:#6b5a4a;margin-bottom:4px;padding:0}
+fieldset.field{border:0;padding:0}
+.sheetform input[type=text],.sheetform input[type=email],.sheetform input[type=password],.sheetform select{width:100%;font:22px/1.3 "Caveat",cursive;color:var(--ink);background:transparent;border:0;border-bottom:2px dashed #b9a98f;padding:6px 2px;min-height:44px}
+.sheetform select{font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label{cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center;border:2px solid transparent;border-radius:10px;padding:4px 8px;background:rgba(0,0,0,.04)}
+.opts input:checked+label{border-color:var(--ink);background:#fff8}
+.opts input:focus-visible+label{outline:3px solid #1b2a8c}
+.dot{width:26px;height:26px;border-radius:50%;display:block}
+.opts .stk svg{width:38px;height:38px}
+.fontopt{font-size:22px;line-height:1}
+#f-texto{width:100%;min-height:220px;resize:vertical;border:0;padding:4px 6px;font-size:22px;line-height:1.5em;color:var(--ink);
+ background:repeating-linear-gradient(to bottom,transparent 0 calc(1.5em - 1px),rgba(70,110,160,.35) calc(1.5em - 1px) 1.5em);background-attachment:local}
+.count{font-size:13px;text-align:right;color:#6b5a4a}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.btn{border:0;min-height:44px;padding:8px 18px;font-family:"Permanent Marker",cursive;font-size:18px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.btn.go{background:var(--yellow);color:var(--ink);transform:rotate(-1.5deg)}
+.btn.no{background:transparent;box-shadow:none;color:#6b5a4a;font-family:"Caveat",cursive;font-size:22px}
+.btn.red{background:#c3242b;color:#fff}
+.formmsg{font-family:"Caveat",cursive;font-size:20px;color:#b3262e;min-height:1.3em;margin:0}
+#zoom .zwrap{display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto;padding:4px}
+#zoom .zp{position:relative;width:100%;aspect-ratio:1176/1639;border-radius:5.1%/3.7%;overflow:hidden;container-type:size;background:var(--cream);flex:none}
+#zoom .zp img{width:100%;height:100%;object-fit:cover;display:block}
+#zoom .close{position:sticky;top:0;align-self:flex-end;z-index:5;background:var(--cream);border:0;border-radius:50%;width:44px;height:44px;font-size:22px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#confirm .sheetform p{font-family:"Caveat",cursive;font-size:24px;margin:0 0 10px}
+#hold{display:none}
+@media (max-width:700px){#where{min-width:0;font-size:19px}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){.leaf,.shade{transition-duration:.01s}}
+/* conta */
+header{position:relative;gap:12px;flex-wrap:wrap}
+#acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+@media (min-width:900px){#acct{position:absolute;right:16px;top:12px}}
+.tag{border:0;background:var(--cream);color:var(--ink);font-family:"Special Elite",monospace;font-size:14px;padding:8px 14px;min-height:40px;box-shadow:0 2px 5px rgba(0,0,0,.4);transform:rotate(1.5deg)}
+.tag.me{background:#d9e6f7;transform:rotate(-1.5deg)}
+.tag.adm{background:var(--pink);color:#fff;transform:rotate(2deg)}
+.tag .n{display:inline-block;min-width:1.4em;margin-left:6px;background:var(--ink);color:#fff;border-radius:999px;padding:0 6px;font-size:12px}
+.tag:disabled{opacity:.7;cursor:default}
+.colors{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.colors input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;cursor:pointer}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:260px;overflow:auto;padding:4px;border:1px dashed #c8b89c}
+.fonts input{position:absolute;opacity:0;pointer-events:none}
+.fonts label{display:block;cursor:pointer;padding:8px 10px;border:2px solid transparent;border-radius:8px;background:rgba(0,0,0,.035);font-size:22px;line-height:1.15;min-height:44px}
+.fonts label small{display:block;font:12px "Special Elite",monospace;color:#7a6a5a;margin-top:2px}
+.fonts input:checked+label{border-color:var(--ink);background:#fff8}
+.fonts input:focus-visible+label{outline:3px solid #1b2a8c}
+.fonts input:disabled+label{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.preview{font-size:28px;line-height:1.3;padding:10px 12px;margin:0 0 12px;background:repeating-linear-gradient(to bottom,transparent 0 calc(1.3em - 1px),rgba(70,110,160,.35) calc(1.3em - 1px) 1.3em);min-height:2.6em}
+.info{font-family:"Caveat",cursive;font-size:22px;line-height:1.35;margin:0 0 12px}
+.people{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.people li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.04);padding:8px 10px}
+.people .who{flex:1;min-width:160px}
+.people .who b{display:block;font-size:26px;font-weight:400;line-height:1.1}
+.people .who span{font:13px "Special Elite",monospace;color:#6b5a4a}
+.people .btn{min-height:40px;padding:6px 12px;font-size:15px}
+.btn.ok{background:#3f7d1f;color:#fff}
+h3{font:400 15px "Special Elite",monospace;color:#6b5a4a;margin:14px 0 8px}
+.empty{font-family:"Caveat",cursive;font-size:20px;color:#6b5a4a;margin:0 0 10px}
+</style>
+</head>
+<body>
+<header><h1 class="ransom" id="title" aria-label="O caderno dos Scooby Gang"></h1><div id="acct"></div></header>
+
+<main id="stage" aria-label="Caderno aberto">
+  <div id="book">
+    <div class="static cover" id="inside-front">
+      <div class="label">
+        <span class="tape" style="background:#3a55c9"></span>
+        <p>propriedade dos</p>
+        <p class="big ransom" id="owner" aria-label="Scooby Gang"></p>
+        <p>casos, segredos e relatórios</p>
+        <small>se achar este caderno, devolve!! (e não lê)</small>
+      </div>
+    </div>
+    <div class="static cover" id="inside-back">
+      <div class="label" style="transform:rotate(2deg)">
+        <span class="tape" style="background:#c3242b"></span>
+        <p class="big" style="font-size:7cqw">fim...</p>
+        <p>por enquanto</p>
+      </div>
+    </div>
+    <div id="leaves"></div>
+    <div id="rings" aria-hidden="true"></div>
+  </div>
+</main>
+
+<nav aria-label="Páginas">
+  <button class="arrow" id="prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="where" aria-live="polite"></div>
+  <button class="arrow" id="next" aria-label="Próxima página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="arrow" id="zoomBtn" aria-label="Ampliar páginas abertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+  <div class="chips">
+    <button class="chip" data-go="0">símbolo</button>
+    <button class="chip" data-go="1">membros</button>
+    <button class="chip" data-go="10">mascotes</button>
+    <button class="chip" data-go="rel">relatórios</button>
+    <button class="chip" data-go="new">+ novo relatório</button>
+  </div>
+  <p class="hint">arraste a ponta da página, clique nela ou use as setas do teclado</p>
+</nav>
+
+<dialog id="write" aria-labelledby="w-title">
+  <form class="sheetform" id="form" method="dialog">
+    <h2 class="ransom" id="w-title" aria-label="Novo relatório"></h2>
+    <p class="info" id="w-who"></p>
+    <label class="field"><span>título do caso</span><input type="text" id="f-titulo" maxlength="70" placeholder="o mistério da biblioteca" required></label>
+    <fieldset class="field"><legend>adesivo</legend><div class="opts" id="o-stk"></div></fieldset>
+    <label class="field"><span>o relatório</span><textarea id="f-texto" maxlength="1400" placeholder="hoje a gente descobriu que..." required></textarea></label>
+    <div class="count" id="count">0 / 1400</div>
+    <p class="formmsg" id="formmsg" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="btn no" data-close="write">deixa pra depois</button>
+      <button type="submit" class="btn go" id="f-enviar">colar no caderno</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="perfil" aria-labelledby="p-title">
+  <form class="sheetform" id="pform" method="dialog">
+    <h2 class="ransom" id="p-title" aria-label="Meu perfil"></h2>
+    <p class="info" id="p-info"></p>
+    <label class="field"><span>nome</span><input type="text" id="p-nome" maxlength="30" placeholder="como você se chama" required></label>
+    <label class="field"><span>codinome</span><input type="text" id="p-codinome" maxlength="30" placeholder="ex.: Meia-Noite" required></label>
+    <fieldset class="field"><legend>cor da sua caneta</legend><div class="colors" id="p-cores"></div></fieldset>
+    <fieldset class="field"><legend>sua letra (cada pessoa tem uma só sua)</legend><div class="fonts" id="p-fontes"></div></fieldset>
+    <p class="preview" id="p-prev" aria-label="Prévia da sua letra"></p>
+    <p class="formmsg" id="p-msg" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="btn no" data-close="perfil">fechar</button>
+      <button type="submit" class="btn go" id="p-salvar">salvar perfil</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="entrar" aria-labelledby="e-title">
+  <form class="sheetform" id="eform" method="dialog">
+    <h2 class="ransom" id="e-title" aria-label="Entrar"></h2>
+    <p class="info">Entre com seu e-mail e senha. Se ainda não tem conta, crie uma: depois você monta seu perfil e espera a dona do caderno aprovar.</p>
+    <label class="field"><span>e-mail</span><input type="email" id="e-email" autocomplete="email" required></label>
+    <label class="field"><span>senha (pelo menos 6 letras ou números)</span><input type="password" id="e-senha" autocomplete="current-password" minlength="6" required></label>
+    <p class="formmsg" id="e-msg" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="btn no" id="e-esqueci">esqueci a senha</button>
+      <button type="submit" class="btn" id="e-criar" style="background:#d9e6f7;color:var(--ink)">criar conta</button>
+      <button type="submit" class="btn go" id="e-entrar">entrar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="admin" aria-labelledby="a-title">
+  <div class="sheetform">
+    <h2 class="ransom" id="a-title" aria-label="Aprovar perfis"></h2>
+    <h3>esperando aprovação</h3>
+    <ul class="people" id="a-pend"></ul>
+    <h3>membros aprovados</h3>
+    <ul class="people" id="a-ok"></ul>
+    <p class="formmsg" id="a-msg" aria-live="polite"></p>
+    <div class="row"><button type="button" class="btn go" data-close="admin">pronto</button></div>
+  </div>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="c-txt">
+  <div class="sheetform">
+    <p id="c-txt">arrancar essa página do caderno? não dá pra desfazer.</p>
+    <div class="row">
+      <button type="button" class="btn no" data-close="confirm">não!</button>
+      <button type="button" class="btn red" id="c-yes">sim</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="zoom" aria-label="Páginas ampliadas"><div class="zwrap" id="zwrap"></div></dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</svg>
+
+<script type="module">
+import { firebaseConfig } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, collection, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+{
+const IMG = [
+  ['simbolo','o símbolo'],['annabeth','Annabeth'],['bella','Bella'],['cora','Cora'],['max','Max'],
+  ['stassie','Stassie'],['mads','Mads'],['lakan','Lakan'],['lili','Lili'],['scott','Scott'],['mascotes','Harper e Abaddon']
+];
+/* letras disponíveis para os perfis: [família, ajuste de tamanho] */
+const FONTS = [
+  ['Caveat',1],['Kalam',.86],['Shadows Into Light',.95],['Homemade Apple',.72],['Gochi Hand',.95],['Reenie Beanie',1.15],
+  ['Cedarville Cursive',.82],['Special Elite',.8],['Permanent Marker',.8],['Indie Flower',.92],['Patrick Hand',.95],
+  ['Nanum Pen Script',1.2],['Covered By Your Grace',1],['Gloria Hallelujah',.8],['Rock Salt',.62],['La Belle Aurore',.85],
+  ['Mrs Saint Delafield',1.1],['Just Another Hand',1.2],['Waiting for the Sunrise',.9],['Dancing Script',.95],['Sacramento',1.1],
+  ['Architects Daughter',.85],['Nothing You Could Do',.82],['Coming Soon',.82],['Schoolbell',.85],['Satisfy',.95],
+  ['Marck Script',.95],['Swanky and Moo Moo',.9],['Annie Use Your Telescope',.9],['Zeyada',1.05]
+];
+const fontK = f => (FONTS.find(x => x[0] === f) || FONTS[0])[1];
+const INKS = ['#4b1a7a','#1b2a8c','#b3262e','#3f7d1f','#6e1423','#a0186f','#a8860a','#0f6b6b','#c2561a','#222222'];
+const STK = {
+  estrela:'<path d="M50 6L62 38 96 40 69 61 79 94 50 75 21 94 31 61 4 40 38 38Z" fill="#f4d35e" stroke="#222" stroke-width="4" stroke-linejoin="round"/>',
+  morcego:'<path d="M50 44C46 36 44 30 41 26 40 34 38 38 40 44 28 32 14 32 4 42 14 46 18 54 18 62 26 56 34 58 38 64 42 58 46 58 50 66 54 58 58 58 62 64 66 58 74 56 82 62 82 54 86 46 96 42 86 32 72 32 60 44 62 38 60 34 59 26 56 30 54 36 50 44Z" fill="#2b2b33" stroke="#111" stroke-width="2"/><circle cx="46" cy="47" r="2.2" fill="#f4d35e"/><circle cx="54" cy="47" r="2.2" fill="#f4d35e"/>',
+  lua:'<path d="M60 8A42 42 0 1 0 92 72 34 34 0 1 1 60 8Z" fill="#f1e3a0" stroke="#222" stroke-width="4"/><path d="M30 34l3 7 7 1-6 4 2 7-6-4-6 4 2-7-5-4 7-1Z" fill="#222"/>',
+  lupa:'<line x1="60" y1="60" x2="90" y2="90" stroke="#7a4a22" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="42" r="28" fill="#bfe3f0" stroke="#222" stroke-width="6"/><path d="M28 34a16 16 0 0 1 12-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',
+  fantasma:'<path d="M24 92V46A26 26 0 0 1 76 46V92L67 84 58 92 50 84 42 92 33 84Z" fill="#fff" stroke="#222" stroke-width="4" stroke-linejoin="round"/><ellipse cx="41" cy="48" rx="4" ry="6" fill="#222"/><ellipse cx="59" cy="48" rx="4" ry="6" fill="#222"/><ellipse cx="50" cy="64" rx="5" ry="6" fill="#222"/>',
+  coracao:'<path d="M50 88C20 66 6 48 14 30 22 14 42 16 50 32 58 16 78 14 86 30 94 48 80 66 50 88Z" fill="#e5467e" stroke="#222" stroke-width="4" stroke-linejoin="round"/><path d="M26 34q4-8 12-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  aranha:'<line x1="50" y1="0" x2="50" y2="40" stroke="#222" stroke-width="2"/><g stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"><path d="M44 52L24 40 14 50M44 58L20 56 12 68M45 63L26 72 22 86M56 52L76 40 86 50M56 58L80 56 88 68M55 63L74 72 78 86"/></g><ellipse cx="50" cy="60" rx="12" ry="15" fill="#222"/><circle cx="50" cy="44" r="8" fill="#222"/><circle cx="47" cy="43" r="2" fill="#e5467e"/><circle cx="53" cy="43" r="2" fill="#e5467e"/>',
+  olho:'<path d="M6 50Q50 6 94 50 50 94 6 50Z" fill="#fff" stroke="#222" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="#3f7d1f" stroke="#222" stroke-width="3"/><circle cx="50" cy="50" r="7" fill="#111"/><circle cx="55" cy="44" r="3" fill="#fff"/>',
+  chave:'<circle cx="26" cy="50" r="16" fill="none" stroke="#c9a35a" stroke-width="9"/><path d="M42 50H92M78 50V66M88 50V62" stroke="#c9a35a" stroke-width="9" stroke-linecap="square"/><circle cx="26" cy="50" r="16" fill="none" stroke="#222" stroke-width="2"/>'
+};
+const STK_NAMES = Object.keys(STK);
+const RANSOM_FONTS = ['Abril Fatface','Alfa Slab One','Anton','Rye','Special Elite','Permanent Marker','Kalam'];
+const RANSOM_BG = [['#1f1a17','#f3ead6'],['#f3ead6','#1f1a17'],['#e5467e','#1f1a17'],['#f4d35e','#1f1a17'],['#7a2430','#f3ead6'],['#e9d8bf','#7a2430'],['#f7c9d6','#1f1a17'],['#2b2b33','#f4d35e']];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const rng = seed => () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9 >>> 0) / 4294967296);
+const svg = (name, extra='') => `<svg viewBox="0 0 100 100" ${extra}>${STK[name] || STK.estrela}</svg>`;
+const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#222222';
+const okFont = f => FONTS.some(x => x[0] === f) ? f : 'Caveat';
+
+function ransom(text, seed) {
+  const r = rng(hash(text) + (seed || 0));
+  return text.split(' ').map(w => '<b class="w">' + [...w].map(ch => {
+    const [bg, fg] = RANSOM_BG[Math.floor(r() * RANSOM_BG.length)];
+    const f = RANSOM_FONTS[Math.floor(r() * RANSOM_FONTS.length)];
+    const up = r() > .45 ? ch.toUpperCase() : ch.toLowerCase();
+    return `<span aria-hidden="true" style="background:${bg};color:${fg};font-family:'${f}',serif;transform:rotate(${(r()*12-6).toFixed(1)}deg) translateY(${(r()*4-2).toFixed(1)}px)">${esc(up)}</span>`;
+  }).join('') + '</b>').join('');
+}
+$('title').innerHTML = ransom('O caderno dos Scooby Gang', 2);
+$('owner').innerHTML = ransom('Scooby Gang', 7);
+$('w-title').innerHTML = ransom('novo relatório', 4);
+$('p-title').innerHTML = ransom('meu perfil', 5);
+$('e-title').innerHTML = ransom('entrar', 6);
+$('a-title').innerHTML = ransom('aprovar perfis', 8);
+$('rings').innerHTML = '<i></i>'.repeat(16);
+
+/* ---------- estado compartilhado ---------- */
+let db = null, me = null, isOwner = false, mode = 'loading';
+let auth = null, fs = null, adminUid = undefined;
+let profiles = {}, approved = new Set(), repsByUser = {}, subs = {}, reports = [], pendingGo = null;
+
+const myProfile = () => me && profiles[me];
+const amApproved = () => !!(me && profiles[me] && approved.has(me));
+const canDelete = uid => !!me && (uid === me || isOwner);
+
+function cleanProfile(d) {
+  return { nome: String(d.nome || '').slice(0, 30), codinome: String(d.codinome || '').slice(0, 30),
+    cor: okColor(d.cor), fonte: okFont(d.fonte), createdAt: Number(d.createdAt) || 0 };
+}
+function cleanReport(d, id, uid) {
+  return { id: String(id), uid, titulo: String(d.titulo || '').slice(0, 70), texto: String(d.texto || '').slice(0, 1400),
+    sticker: STK[d.sticker] ? d.sticker : 'estrela', createdAt: Number(d.createdAt) || 0 };
+}
+function collectReports() {
+  reports = [];
+  for (const uid of approved) for (const r of (repsByUser[uid] || [])) reports.push(r);
+  reports.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/* ---------- páginas ---------- */
+function pageList() {
+  const P = IMG.map(([file, name]) => ({ kind: 'img', file, name }));
+  reports.forEach((r, i) => P.push({ kind: 'rep', r, n: i + 1, name: 'relatório ' + (i + 1) }));
+  P.push({ kind: 'new', name: 'página em branco' });
+  return P;
+}
+
+function reportHTML(r, n) {
+  const R = rng(hash(r.id));
+  const tapes = ['#3a55c9', '#c3242b', '#a0186f', '#3f7d1f', '#e0b52a'];
+  const p = profiles[r.uid] || { codinome: 'alguém', nome: '', cor: '#222222', fonte: 'Caveat' };
+  const pos = ['right:5cqw;top:17cqw', 'right:7cqw;bottom:17cqw', 'left:2cqw;bottom:3cqw'][Math.floor(R() * 3)];
+  const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const who = p.codinome + (p.nome && p.nome !== p.codinome ? ' (' + p.nome + ')' : '');
+  return `<div class="rp" style="--k:${fontK(p.fonte)}">
+    <span class="tape" style="background:${tapes[Math.floor(R()*tapes.length)]};transform:rotate(${(R()*10-5).toFixed(1)}deg)"></span>
+    ${canDelete(r.uid) ? `<button class="rip" data-rip="${esc(r.uid)}|${esc(r.id)}" aria-label="Arrancar o relatório ${n}">arrancar</button>` : ''}
+    <div class="head ransom" aria-label="Relatório ${n}">${ransom('relatório #' + n, n)}</div>
+    <p class="meta" style="color:${p.cor};font-family:'${p.fonte}',cursive">por ${esc(who)}${date ? ' · ' + esc(date) : ''}</p>
+    <div class="sheet" style="color:${p.cor};font-family:'${p.fonte}',cursive">
+      <h2>${esc(r.titulo)}</h2>
+      <p class="body">${esc(r.texto)}</p>
+    </div>
+    <div class="sticker" style="${pos};transform:rotate(${(R()*30-15).toFixed(0)}deg)">${svg(r.sticker, 'style="filter:url(#rough)"')}</div>
+    <div class="stamp">SCOOBY GANG</div>
+  </div>`;
+}
+
+function newHTML() {
+  let txt, btn, msg = '';
+  if (mode === 'loading') { txt = 'abrindo o caderno do grupo...'; btn = ''; }
+  else if (amApproved()) { txt = 'algum caso novo?<br>escreve tudo antes que alguém esqueça'; btn = '<button class="write" data-act="write">escrever relatório</button>'; }
+  else if (me && myProfile()) { txt = 'seu perfil está esperando a aprovação da dona do caderno'; btn = ''; }
+  else if (me) { txt = 'só quem tem perfil aprovado escreve aqui'; btn = '<button class="write" data-act="perfil">criar meu perfil</button>'; }
+  else { txt = 'só quem tem perfil aprovado escreve aqui'; btn = mode === 'config' ? '' : '<button class="write" data-act="entrar">entrar</button>'; }
+  if (mode === 'off') msg = 'o caderno não conectou — confere a internet';
+  if (mode === 'config') msg = 'falta configurar o Firebase (veja o LEIAME)';
+  return `<div class="np">
+    <div class="sticker" style="position:static;width:24cqw;transform:rotate(-8deg)">${svg('lupa')}</div>
+    <p>${txt}</p>
+    ${btn}
+    <div class="stamp" style="transform:rotate(-6deg)">SCOOBY GANG</div>
+    <p class="status">${esc(msg)}</p>
+  </div>`;
+}
+
+function faceHTML(p, side) {
+  if (!p) return `<div class="face ${side}"><div class="np"></div><div class="shade"></div></div>`;
+  let inner = '';
+  if (p.kind === 'img') inner = `<img src="img/${p.file}.jpg" alt="Página de apresentação: ${esc(p.name)}" decoding="async" draggable="false">`;
+  else if (p.kind === 'rep') inner = reportHTML(p.r, p.n);
+  else inner = newHTML();
+  return `<div class="face ${side}">${inner}<div class="shade"></div></div>`;
+}
+
+let P = [], L = 0, cur = 0, leaves = [];
+try { cur = Number(sessionStorage.getItem('scooby-cur')) || 0; } catch {}
+
+function build() {
+  P = pageList();
+  L = Math.ceil(P.length / 2);
+  let h = '';
+  for (let i = 0; i < L; i++) h += `<div class="leaf" data-i="${i}">${faceHTML(P[2*i], 'front')}${faceHTML(P[2*i+1], 'back')}</div>`;
+  $('leaves').innerHTML = h;
+  leaves = [...document.querySelectorAll('.leaf')];
+  cur = Math.max(0, Math.min(cur, L));
+  layout(true);
+  fitAll();
+}
+
+function setAngle(leaf, deg) {
+  leaf.style.transform = `rotateY(${deg}deg)`;
+  const a = Math.abs(deg);
+  const [f, b] = leaf.querySelectorAll('.shade');
+  f.style.opacity = (Math.sin(a * Math.PI / 180) * .35 * (a < 90 ? 1 : 0)).toFixed(3);
+  b.style.opacity = (Math.sin(a * Math.PI / 180) * .35 * (a >= 90 ? 1 : 0)).toFixed(3);
+}
+
+let raising = new Map();
+function layout(instant) {
+  leaves.forEach((lf, i) => {
+    const flipped = i < cur;
+    if (instant) lf.style.transition = 'none';
+    setAngle(lf, flipped ? -180 : 0);
+    lf.style.zIndex = raising.has(i) ? 500 : (flipped ? i + 1 : L - i + 1);
+    if (instant) { lf.offsetWidth; lf.style.transition = ''; }
+  });
+  const left = cur > 0 ? P[2*cur - 1] : null, right = cur < L ? P[2*cur] : null;
+  $('where').textContent = [left ? left.name : 'capa', right ? right.name : 'contracapa'].join('  ·  ');
+  $('prev').disabled = cur === 0;
+  $('next').disabled = cur >= L;
+  try { sessionStorage.setItem('scooby-cur', cur); } catch {}
+}
+
+function raise(i) {
+  raising.set(i, (raising.get(i) || 0) + 1);
+  if (leaves[i]) leaves[i].style.zIndex = 500;
+  setTimeout(() => {
+    const n = raising.get(i) - 1;
+    if (n > 0) raising.set(i, n); else raising.delete(i);
+    if (!raising.has(i) && leaves[i]) leaves[i].style.zIndex = i < cur ? i + 1 : L - i + 1;
+  }, 900);
+}
+
+function flip(dir) {
+  if (dir > 0 && cur < L) { raise(cur); cur++; layout(); }
+  else if (dir < 0 && cur > 0) { cur--; raise(cur); layout(); }
+}
+
+let jumping = null;
+function goTo(target) {
+  target = Math.max(0, Math.min(target, L));
+  clearInterval(jumping);
+  if (target === cur) return;
+  jumping = setInterval(() => {
+    if (cur === target) return clearInterval(jumping);
+    flip(target > cur ? 1 : -1);
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 110);
+}
+const goPage = p => goTo(p % 2 === 0 ? p / 2 : (p + 1) / 2);
+
+function fit(rp) {
+  const body = rp.querySelector('.body'), sheet = rp.querySelector('.sheet');
+  let f = +rp.style.getPropertyValue('--k') || 1;
+  sheet.style.setProperty('--f', f);
+  while (body.scrollHeight > body.clientHeight + 2 && f > .4) { f -= .04; sheet.style.setProperty('--f', f.toFixed(2)); }
+}
+function fitAll() { document.querySelectorAll('#leaves .rp').forEach(fit); }
+
+function size() {
+  const st = $('stage');
+  const W = st.clientWidth - 24, H = st.clientHeight - 24;
+  const ratio = 1176 / 1639;
+  const ph = Math.max(Math.min(H, (W / 2) / ratio * .94), 160);
+  document.documentElement.style.setProperty('--pw', ph * ratio + 'px');
+  document.documentElement.style.setProperty('--ph', ph + 'px');
+  requestAnimationFrame(fitAll);
+}
+const ro = new ResizeObserver(size);
+ro.observe($('stage'));
+
+/* arrastar para virar */
+const book = $('book');
+let drag = null;
+book.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('button,input,textarea,select,a')) return;
+  const rect = book.getBoundingClientRect();
+  const right = e.clientX > rect.left + rect.width / 2;
+  const i = right ? cur : cur - 1;
+  if (i < 0 || i >= L) return;
+  clearInterval(jumping);
+  drag = { i, fwd: right, x0: e.clientX, t0: performance.now(), p: 0, moved: false, pw: rect.width / 2, id: e.pointerId };
+  leaves[i].classList.add('drag');
+  leaves[i].style.zIndex = 600;
+  book.setPointerCapture(e.pointerId);
+});
+book.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0;
+  if (Math.abs(dx) > 6) drag.moved = true;
+  if (!drag.moved) return;
+  const p = Math.max(0, Math.min(1, (drag.fwd ? -dx : dx) / (drag.pw * 1.5)));
+  drag.p = p;
+  setAngle(leaves[drag.i], drag.fwd ? -180 * p : -180 + 180 * p);
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  leaves[d.i].classList.remove('drag');
+  const fast = d.moved && d.p > .08 && (performance.now() - d.t0) < 260;
+  const go = !d.moved || d.p > .3 || fast;
+  if (e.type === 'pointercancel' && d.moved && d.p <= .3) { layout(); return; }
+  if (go) cur = d.fwd ? d.i + 1 : d.i;
+  raise(d.i);
+  layout();
+}
+book.addEventListener('pointerup', endDrag);
+book.addEventListener('pointercancel', endDrag);
+
+$('prev').onclick = () => { clearInterval(jumping); flip(-1); };
+$('next').onclick = () => { clearInterval(jumping); flip(1); };
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || e.target.closest('input,textarea,select')) return;
+  if (e.key === 'ArrowRight') { clearInterval(jumping); flip(1); }
+  if (e.key === 'ArrowLeft') { clearInterval(jumping); flip(-1); }
+});
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  const g = b.dataset.go;
+  if (g === 'rel') goPage(reports.length ? IMG.length : P.length - 1);
+  else if (g === 'new') { goPage(P.length - 1); if (amApproved()) setTimeout(openWrite, 110 * Math.abs(L - cur) + 300); }
+  else goPage(+g);
+});
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).close());
+
+/* ampliar */
+$('zoomBtn').onclick = () => {
+  const faces = [];
+  if (cur > 0) faces.push(leaves[cur - 1].querySelector('.back'));
+  if (cur < L) faces.push(leaves[cur].querySelector('.front'));
+  $('zwrap').innerHTML = '<button class="close" id="zclose" aria-label="Fechar">×</button>';
+  faces.forEach(f => {
+    const d = document.createElement('div'); d.className = 'zp';
+    [...f.children].filter(c => !c.classList.contains('shade')).forEach(c => d.appendChild(c.cloneNode(true)));
+    d.querySelectorAll('button').forEach(b => b.remove());
+    $('zwrap').appendChild(d);
+  });
+  $('zoom').showModal();
+  requestAnimationFrame(() => $('zwrap').querySelectorAll('.rp').forEach(fit));
+  $('zclose').onclick = () => $('zoom').close();
+};
+$('zoom').addEventListener('click', e => { if (e.target === $('zoom')) $('zoom').close(); });
+
+/* ---------- barra da conta ---------- */
+function renderAcct() {
+  const a = $('acct');
+  const pend = Object.keys(profiles).filter(u => !approved.has(u)).length;
+  let h = '';
+  if (mode === 'config') h = '<button class="tag" disabled>falta configurar o Firebase</button>';
+  else if (mode === 'loading') h = '<button class="tag" disabled>abrindo...</button>';
+  else if (!me) h = '<button class="tag" data-act="entrar">entrar</button>';
+  else if (!myProfile()) h = '<button class="tag" data-act="perfil">criar perfil</button>';
+  else {
+    const p = myProfile();
+    h = `<button class="tag me" data-act="perfil" style="font-family:'${p.fonte}',cursive;color:${p.cor};font-size:20px">${esc(p.codinome)}${amApproved() ? '' : ' · esperando aprovação'}</button>`;
+  }
+  if (isOwner) h += `<button class="tag adm" data-act="admin">aprovar${pend ? `<span class="n">${pend}</span>` : ''}</button>`;
+  if (me && adminUid === null) h += '<button class="tag adm" data-act="dona">sou a dona</button>';
+  if (me) h += '<button class="tag" data-act="sair">sair</button>';
+  a.innerHTML = h;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'entrar') openEntrar();
+  if (act === 'perfil') openPerfil();
+  if (act === 'admin') openAdmin();
+  if (act === 'write') openWrite();
+  if (act === 'sair') sair();
+  if (act === 'dona') claimAdmin();
+});
+
+function openEntrar() {
+  if (!auth) return;
+  $('e-msg').textContent = mode === 'off' ? 'o caderno não conectou — confere a internet' : '';
+  $('entrar').showModal();
+  $('e-email').focus();
+}
+
+/* ---------- perfil ---------- */
+$('p-cores').innerHTML = INKS.map((c, i) => `<input type="radio" name="cor" id="cor-${i}" value="${c}"><label for="cor-${i}" title="${c}"><span class="dot" style="background:${c}"></span></label>`).join('')
+  + '<label style="display:flex;align-items:center;gap:6px;font:14px \'Special Elite\',monospace">outra: <input type="color" id="p-cor-livre" value="#4b1a7a" aria-label="Escolher outra cor"></label>';
+$('p-cores').classList.add('opts');
+let corEscolhida = INKS[0];
+
+function takenFonts() {
+  const t = {};
+  for (const [u, p] of Object.entries(profiles)) if (u !== me) t[p.fonte] = p.codinome || 'alguém';
+  return t;
+}
+function renderFonts(selected) {
+  const t = takenFonts();
+  $('p-fontes').innerHTML = FONTS.map(([f], i) => {
+    const dono = t[f];
+    return `<input type="radio" name="fonte" id="fonte-${i}" value="${esc(f)}" ${dono ? 'disabled' : ''} ${f === selected && !dono ? 'checked' : ''}><label for="fonte-${i}" style="font-family:'${f}',cursive;font-size:${(22 * FONTS[i][1]).toFixed(0)}px">${esc(f)}<small>${dono ? 'já é de ' + esc(dono) : 'livre'}</small></label>`;
+  }).join('');
+}
+function paintPreview() {
+  const f = document.querySelector('[name=fonte]:checked');
+  const fam = f ? f.value : 'Caveat';
+  const prev = $('p-prev');
+  prev.style.fontFamily = `'${fam}',cursive`;
+  prev.style.fontSize = (28 * fontK(fam)).toFixed(0) + 'px';
+  prev.style.color = corEscolhida;
+  prev.textContent = ($('p-codinome').value.trim() || 'seu codinome') + ' esteve aqui';
+}
+$('pform').addEventListener('change', e => {
+  if (e.target.name === 'cor') corEscolhida = e.target.value;
+  if (e.target.id === 'p-cor-livre') { corEscolhida = e.target.value; document.querySelectorAll('[name=cor]').forEach(r => r.checked = false); }
+  paintPreview();
+});
+$('pform').addEventListener('input', e => {
+  if (e.target.id === 'p-cor-livre') { corEscolhida = e.target.value; document.querySelectorAll('[name=cor]').forEach(r => r.checked = false); }
+  paintPreview();
+});
+
+function openPerfil() {
+  if (!me) return openEntrar();
+  const p = myProfile();
+  $('p-msg').textContent = '';
+  $('p-info').textContent = !p ? 'Crie seu perfil. Depois que a dona do caderno aprovar, você pode escrever relatórios com a sua letra.'
+    : amApproved() ? 'Seu perfil está aprovado. Se mudar a cor ou a letra, seus relatórios mudam junto.'
+    : 'Seu perfil está esperando aprovação.';
+  if (p) {
+    $('p-nome').value = p.nome; $('p-codinome').value = p.codinome; corEscolhida = p.cor;
+  } else {
+    corEscolhida = INKS[Object.keys(profiles).length % INKS.length];
+  }
+  document.querySelectorAll('[name=cor]').forEach(r => r.checked = r.value === corEscolhida);
+  $('p-cor-livre').value = corEscolhida;
+  const t = takenFonts();
+  renderFonts(p ? p.fonte : (FONTS.find(([f]) => !t[f]) || FONTS[0])[0]);
+  paintPreview();
+  $('perfil').showModal();
+}
+
+$('pform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!db || !me) return;
+  const nome = $('p-nome').value.trim(), codinome = $('p-codinome').value.trim();
+  const f = document.querySelector('[name=fonte]:checked');
+  if (!nome || !codinome) { $('p-msg').textContent = 'falta o nome ou o codinome!'; return; }
+  if (!f) { $('p-msg').textContent = 'escolhe uma letra que ainda esteja livre'; return; }
+  if (takenFonts()[f.value]) { $('p-msg').textContent = 'alguém acabou de pegar essa letra, escolhe outra'; renderFonts(''); return; }
+  const old = myProfile();
+  const rec = { nome, codinome, cor: okColor(corEscolhida), fonte: okFont(f.value), createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now() };
+  $('p-salvar').disabled = true; $('p-msg').textContent = 'salvando...';
+  try {
+    await db.doc('perfis/' + me).set(rec);
+    if (isOwner && !approved.has(me)) await db.doc('aprovados/' + me).set({ ok: true, em: Date.now() });
+    $('perfil').close();
+  } catch (err) {
+    $('p-msg').textContent = 'não deu pra salvar: ' + (err && err.message ? err.message : 'tenta de novo');
+  } finally { $('p-salvar').disabled = false; }
+});
+
+/* ---------- aprovação (só a dona) ---------- */
+function personHTML(u, p, buttons) {
+  return `<li><div class="who"><b style="font-family:'${p.fonte}',cursive;color:${p.cor}">${esc(p.codinome)}</b><span>${esc(p.nome)} · letra ${esc(p.fonte)}</span></div>${buttons}</li>`;
+}
+function renderAdmin() {
+  if (!isOwner) return;
+  const pend = Object.entries(profiles).filter(([u]) => !approved.has(u)).sort((a, b) => a[1].createdAt - b[1].createdAt);
+  const ok = Object.entries(profiles).filter(([u]) => approved.has(u));
+  $('a-pend').innerHTML = pend.length ? pend.map(([u, p]) => personHTML(u, p,
+    `<button class="btn ok" data-ap="${esc(u)}">aprovar</button><button class="btn red" data-rej="${esc(u)}">recusar</button>`)).join('')
+    : '<li class="empty" style="background:none">ninguém esperando</li>';
+  $('a-ok').innerHTML = ok.length ? ok.map(([u, p]) => personHTML(u, p,
+    u === me ? '<span class="empty" style="margin:0">você (dona)</span>' : `<button class="btn no" data-rev="${esc(u)}">tirar acesso</button>`)).join('')
+    : '<li class="empty" style="background:none">ainda ninguém</li>';
+}
+function openAdmin() { $('a-msg').textContent = ''; renderAdmin(); $('admin').showModal(); }
+let askAction = null;
+function ask(text, yes, fn) { $('c-txt').textContent = text; $('c-yes').textContent = yes; askAction = fn; $('confirm').showModal(); }
+$('c-yes').onclick = async () => { $('confirm').close(); const fn = askAction; askAction = null; if (fn) await fn(); };
+
+$('admin').addEventListener('click', async e => {
+  const ap = e.target.closest('[data-ap]'), rej = e.target.closest('[data-rej]'), rev = e.target.closest('[data-rev]');
+  try {
+    if (ap) await db.doc('aprovados/' + ap.dataset.ap).set({ ok: true, em: Date.now() });
+    if (rej) { const p = profiles[rej.dataset.rej]; $('admin').close(); ask(`recusar o perfil de ${p ? p.codinome : 'alguém'}? a pessoa pode pedir de novo depois.`, 'recusar', async () => { await db.doc('perfis/' + rej.dataset.rej).delete(); openAdmin(); }); }
+    if (rev) { const p = profiles[rev.dataset.rev]; $('admin').close(); ask(`tirar o acesso de ${p ? p.codinome : 'alguém'}? os relatórios dessa pessoa somem do caderno até você aprovar de novo.`, 'tirar acesso', async () => { await db.doc('aprovados/' + rev.dataset.rev).delete(); openAdmin(); }); }
+  } catch (err) { $('a-msg').textContent = 'não deu: ' + (err && err.message ? err.message : 'tenta de novo'); }
+});
+
+/* ---------- relatório ---------- */
+$('o-stk').innerHTML = STK_NAMES.map((s, i) => `<input type="radio" name="sticker" id="stk-${i}" value="${s}" ${i ? '' : 'checked'}><label for="stk-${i}" class="stk" title="${s}">${svg(s, 'aria-hidden="true"')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${s}</span></label>`).join('');
+
+function paintText() {
+  const p = myProfile() || { cor: '#222222', fonte: 'Caveat' };
+  for (const el of [$('f-texto'), $('f-titulo')]) { el.style.color = p.cor; el.style.fontFamily = `'${p.fonte}',cursive`; }
+  $('f-texto').style.fontSize = (22 * fontK(p.fonte)).toFixed(0) + 'px';
+  $('count').textContent = `${$('f-texto').value.length} / 1400`;
+}
+$('form').addEventListener('input', paintText);
+
+function openWrite() {
+  if (!amApproved()) return me ? openPerfil() : openEntrar();
+  const p = myProfile();
+  $('w-who').textContent = `escrevendo como ${p.codinome}`;
+  $('w-who').style.cssText = `color:${p.cor};font-family:'${p.fonte}',cursive`;
+  $('formmsg').textContent = ''; paintText(); $('write').showModal(); $('f-titulo').focus();
+}
+$('leaves').addEventListener('click', e => {
+  const rip = e.target.closest('[data-rip]');
+  if (!rip) return;
+  const [uid, id] = rip.dataset.rip.split('|');
+  ask('arrancar essa página do caderno? não dá pra desfazer.', 'arrancar', async () => {
+    try { await db.doc(`rel/${uid}/itens/${id}`).delete(); }
+    catch (err) { $('where').textContent = 'não deu pra arrancar essa página'; }
+  });
+});
+
+let saving = false;
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (saving || !db || !amApproved()) return;
+  const titulo = $('f-titulo').value.trim(), texto = $('f-texto').value.trim();
+  if (!titulo || !texto) { $('formmsg').textContent = 'falta o título ou o relatório!'; return; }
+  const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rec = { titulo, texto, sticker: document.querySelector('[name=sticker]:checked').value, createdAt: Date.now() };
+  saving = true; $('f-enviar').disabled = true; $('formmsg').textContent = 'colando...';
+  try {
+    pendingGo = id;
+    await db.doc(`rel/${me}/itens/${id}`).set(rec);
+    $('form').reset(); paintText();
+    $('write').close();
+  } catch (err) {
+    pendingGo = null;
+    $('formmsg').textContent = 'não deu pra salvar: ' + (err && err.message ? err.message : 'tenta de novo');
+  } finally { saving = false; $('f-enviar').disabled = false; }
+});
+
+/* ---------- redesenho ---------- */
+let rbTimer = null;
+function rebuild() {
+  clearTimeout(rbTimer);
+  rbTimer = setTimeout(() => {
+    collectReports();
+    build();
+    renderAcct();
+    if ($('admin').open) renderAdmin();
+    if (pendingGo) {
+      const idx = reports.findIndex(r => r.id === pendingGo);
+      if (idx >= 0) { pendingGo = null; setTimeout(() => goPage(IMG.length + idx), 200); }
+    }
+  }, 60);
+}
+
+function syncReportSubs() {
+  for (const uid of approved) {
+    if (subs[uid]) continue;
+    subs[uid] = db.collection(`rel/${uid}/itens`).onSnapshot(s => {
+      repsByUser[uid] = s.docs.map(d => cleanReport(d.data() || {}, d.id, uid));
+      rebuild();
+    }, () => {});
+  }
+  for (const uid of Object.keys(subs)) if (!approved.has(uid)) {
+    try { typeof subs[uid] === 'function' ? subs[uid]() : subs[uid]?.unsubscribe?.(); } catch {}
+    delete subs[uid]; delete repsByUser[uid];
+  }
+}
+
+build();
+renderAcct();
+document.fonts && document.fonts.ready.then(fitAll);
+
+/* ---------- Firebase: contas e banco compartilhado ---------- */
+const configured = firebaseConfig && firebaseConfig.apiKey && !/COLE_AQUI/.test(firebaseConfig.apiKey);
+const ref = p => doc(fs, ...p.split('/'));
+const dbShim = {
+  doc: p => ({ set: v => setDoc(ref(p), v), delete: () => deleteDoc(ref(p)) }),
+  collection: p => ({ onSnapshot: (cb, err) => onSnapshot(collection(fs, ...p.split('/')), cb, err) })
+};
+
+if (!configured) {
+  mode = 'config'; rebuild();
+} else {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app); fs = getFirestore(app); db = dbShim;
+  const timer = setTimeout(() => { if (mode === 'loading') { mode = 'off'; rebuild(); } }, 15000);
+  let got = 0;
+  const ready = () => { if (++got >= 3 && mode === 'loading') { clearTimeout(timer); mode = 'on'; } };
+  onSnapshot(ref('config/admin'), s => {
+    adminUid = s.exists() ? String(s.data().uid || '') : null;
+    isOwner = !!me && adminUid === me;
+    ready(); rebuild();
+  }, () => { adminUid = null; ready(); rebuild(); });
+  onSnapshot(collection(fs, 'perfis'), s => {
+    profiles = {};
+    s.docs.forEach(x => { profiles[x.id] = cleanProfile(x.data() || {}); });
+    ready(); rebuild();
+  }, () => { ready(); rebuild(); });
+  onSnapshot(collection(fs, 'aprovados'), s => {
+    approved = new Set(s.docs.map(x => x.id));
+    syncReportSubs(); ready(); rebuild();
+  }, () => { ready(); rebuild(); });
+  onAuthStateChanged(auth, u => {
+    me = u ? u.uid : null;
+    isOwner = !!me && adminUid === me;
+    rebuild();
+  });
+}
+
+/* entrar / criar conta */
+const AUTH_ERR = {
+  'auth/invalid-email': 'esse e-mail não parece certo',
+  'auth/missing-password': 'falta a senha',
+  'auth/weak-password': 'a senha precisa ter pelo menos 6 letras ou números',
+  'auth/email-already-in-use': 'esse e-mail já tem conta — use "entrar"',
+  'auth/invalid-credential': 'e-mail ou senha errados',
+  'auth/wrong-password': 'e-mail ou senha errados',
+  'auth/user-not-found': 'não achei conta com esse e-mail',
+  'auth/too-many-requests': 'muitas tentativas, espera um pouquinho',
+  'auth/network-request-failed': 'sem internet?'
+};
+const authMsg = err => AUTH_ERR[err && err.code] || 'não deu: ' + (err && err.message ? err.message : 'tenta de novo');
+async function doAuth(kind) {
+  if (!auth) return;
+  const email = $('e-email').value.trim(), senha = $('e-senha').value;
+  $('e-msg').textContent = '...';
+  try {
+    if (kind === 'criar') await createUserWithEmailAndPassword(auth, email, senha);
+    else await signInWithEmailAndPassword(auth, email, senha);
+    $('e-senha').value = ''; $('e-msg').textContent = '';
+    $('entrar').close();
+    setTimeout(() => { if (me && !profiles[me] && !$('perfil').open) openPerfil(); }, 600);
+  } catch (err) { $('e-msg').textContent = authMsg(err); }
+}
+$('eform').addEventListener('submit', e => { e.preventDefault(); doAuth(e.submitter && e.submitter.id === 'e-criar' ? 'criar' : 'entrar'); });
+$('e-esqueci').onclick = async () => {
+  const email = $('e-email').value.trim();
+  if (!email) { $('e-msg').textContent = 'escreve seu e-mail ali em cima primeiro'; return; }
+  try { await sendPasswordResetEmail(auth, email); $('e-msg').textContent = 'mandei um e-mail pra você trocar a senha'; }
+  catch (err) { $('e-msg').textContent = authMsg(err); }
+};
+async function sair() { if (auth) await signOut(auth); }
+async function claimAdmin() {
+  if (!me || adminUid) return;
+  ask('confirmar que você é a dona do caderno? só a primeira pessoa que fizer isso vira a dona, e não dá pra mudar depois pelo site.', 'sou a dona', async () => {
+    try { await setDoc(ref('config/admin'), { uid: me }); if (profiles[me]) await setDoc(ref('aprovados/' + me), { ok: true, em: Date.now() }); }
+    catch (err) { $('where').textContent = 'não deu: outra pessoa já é a dona'; }
+  });
+}
+}
+</script>
+</body>
+</html>
