@@ -940,7 +940,9 @@ $('form').addEventListener('submit', async e => {
     $('write').close();
   } catch (err) {
     pendingGo = null;
-    $('formmsg').textContent = 'não deu pra salvar: ' + (err && err.message ? err.message : 'tenta de novo');
+    $('formmsg').textContent = err && err.code === 'permission-denied'
+      ? (amApproved() ? 'o Firebase recusou: as regras de segurança coladas no Firebase estão desatualizadas. Avisa a Mística!' : 'sua conta ainda não foi aprovada pela Mística')
+      : 'não deu pra salvar: ' + (err && err.message ? err.message : 'tenta de novo');
   } finally { saving = false; $('f-enviar').disabled = false; }
 });
 

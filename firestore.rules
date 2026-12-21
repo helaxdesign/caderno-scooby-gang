@@ -44,18 +44,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Relatórios: cada pessoa aprovada escreve só na própria pasta, numa trama ou no geral (trama vazia).
+    // Relatórios: toda pessoa com conta aprovada pode postar, em qualquer trama ou no geral.
+    // Cada uma escreve na própria pasta, para ninguém postar no nome de outra.
     match /rel/{uid}/itens/{id} {
       allow read: if true;
       allow create: if isApproved() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['titulo', 'texto', 'sticker', 'trama', 'createdAt'])
-        && shortText(request.resource.data.titulo, 70)
-        && shortText(request.resource.data.texto, 1400)
-        && shortText(request.resource.data.sticker, 60)
-        && request.resource.data.trama is string
-        && (request.resource.data.trama == ''
-            || (request.resource.data.trama.size() <= 60
-                && exists(/databases/$(database)/documents/tramas/$(request.resource.data.trama))));
+        && shortText(request.resource.data.titulo, 200)
+        && shortText(request.resource.data.texto, 5000);
       allow update: if false;
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
